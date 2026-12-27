@@ -1,3 +1,28 @@
+diff --git a/htsim/sim/datacenter/fat_tree_topology.cpp b/htsim/sim/datacenter/fat_tree_topology.cpp
+index 0f849d1..03530a8 100755
+--- a/htsim/sim/datacenter/fat_tree_topology.cpp
++++ b/htsim/sim/datacenter/fat_tree_topology.cpp
+@@ -101,7 +101,7 @@ FatTreeTopologyCfg::FatTreeTopologyCfg(queue_type q, queue_type snd):
+                         _ecn_low(0),
+                         _ecn_high(0),
+                         _num_failed_links(0),
+-                        _failed_link_ratio(0.25),
++                        _failed_link_ratio(getenv("SLOW_LINK_SPEED") ? atof(getenv("SLOW_LINK_SPEED")) : 0.25),
+                         _no_of_nodes(0),
+                         _hop_latency(0),
+                         _switch_latency(0),
+diff --git a/htsim/sim/datacenter/main_uec.cpp b/htsim/sim/datacenter/main_uec.cpp
+index a222ff6..0c59d50 100755
+--- a/htsim/sim/datacenter/main_uec.cpp
++++ b/htsim/sim/datacenter/main_uec.cpp
+@@ -875,6 +875,7 @@ int main(int argc, char **argv) {
+     if (receiver_driven) {
+         // TBD
+     }
++    if (getenv("NO_QUICK_ADAPT")) UecSrc::_disable_quick_adapt = true;
+     if (sender_driven) {
+         // UecSrc::parameterScaleToTargetQ();
+         bool trimming_enabled = !disable_trim;
 diff --git a/htsim/sim/uec.cpp b/htsim/sim/uec.cpp
 index 7fbcd99..d1c172e 100644
 --- a/htsim/sim/uec.cpp

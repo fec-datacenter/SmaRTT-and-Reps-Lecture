@@ -1,6 +1,6 @@
 # Stage 2: the story
 
-Status: **proposed**. Builds on the approved [Stage 1 report](stage-1-report.md). Source tags are the same: **[R]** REPS, **[S]** SMaRTT, **[U]** UE spec 1.1, **[H]** our simulator runs, **[I]** our interpretation.
+Status: **approved**. [Stage 3](stage-3-lesson-plan.md) moves the story to a smaller network, so its numbers differ, and merges beats 11 and 12. Builds on the approved [Stage 1 report](stage-1-report.md). Source tags are the same: **[R]** REPS, **[S]** SMaRTT, **[U]** UE spec 1.1, **[H]** our simulator runs, **[I]** our interpretation.
 
 ## 1. What changed since Stage 1
 
