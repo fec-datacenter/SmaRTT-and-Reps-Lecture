@@ -1,0 +1,2 @@
+.check { width: min(1240px, 100%); margin: 0 auto; padding: 1.4rem 1.2rem; gap: 1.1rem; }
+.summary { margin: 0; padding: 0.6rem 0.7rem; background: var(--soft); border: 1px solid var(--edge); border-radius: 8px; font: 0.8rem/1.45 ui-monospace, Consolas, monospace; white-space: pre-wrap; overflow-wrap: anywhere; }
