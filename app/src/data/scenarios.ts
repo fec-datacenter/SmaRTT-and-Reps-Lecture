@@ -8,14 +8,14 @@ const PAIRS = [
 export const everyoneSends: FlowSpec[] = PAIRS.map(([src, dst]) => ({ src, dst, size: 8_000_000 }));
 export const sixteenToOne: FlowSpec[] = Array.from({ length: 16 }, (_, i) => ({ src: 16 + i, dst: 0, size: 2_000_000 }));
 
-const usual = { seed: 4, rateControl: true } as const;
+const usual = { seed: 4, rateControl: true, record: true } as const;
 
-export const network = {
+export const network: Record<'oneRoad' | 'everyRoad' | 'everyRoadOneSlow' | 'reps', Settings> = {
   oneRoad: { ...usual, flows: everyoneSends, loadBalancer: 'ecmp' },
   everyRoad: { ...usual, flows: everyoneSends, loadBalancer: 'spray' },
   everyRoadOneSlow: { ...usual, flows: everyoneSends, loadBalancer: 'spray', slowSpines: { 0: 0.5 } },
   reps: { ...usual, flows: everyoneSends, loadBalancer: 'reps' },
-} satisfies Record<string, Settings>;
+};
 
 // --- The case ---------------------------------------------------------------------------------------------------------
 
