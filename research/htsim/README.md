@@ -9,6 +9,7 @@ All use [uet-htsim](https://github.com/ultraethernet/uet-htsim) at commit `65ea3
 | `lesson.csv` | Does every beat of the lesson have a visible effect? | `run_lesson.sh` on a build with `teaching_probe.patch` |
 | `lesson_bundled_acks.csv` | Same, when about four clean packets share an ACK | `ACK_BYTES=16384 CSV=lesson_bundled_acks.csv run_lesson.sh …` |
 | `failure.csv` | A spine dies mid-run. When does freezing matter? | `run_failure.sh`, after `run_lesson.sh` |
+| `review.csv` | Do the opening, the finale's votes, the vote slider and *Two safety nets* behave as taught? | `run_review.sh`, after `run_lesson.sh` |
 
 All runs use one ACK per packet unless the table says otherwise.
 

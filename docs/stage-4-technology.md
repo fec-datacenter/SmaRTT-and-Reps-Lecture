@@ -1,6 +1,6 @@
 # Stage 4: visuals and technology
 
-Status: **approved**. Builds on the [Stage 3 lesson plan](stage-3-lesson-plan.md). Tags: **[R]** REPS, **[S]** SMaRTT, **[U]** UE spec 1.1, **[H]** HTSIM runs, **[B]** our browser test, **[I]** our interpretation.
+Status: **approved**. Corrected in Stage 6: *Two safety nets* no longer needs the "groups of four" switch. Builds on the [Stage 3 lesson plan](stage-3-lesson-plan.md). Tags: **[R]** REPS, **[S]** SMaRTT, **[U]** UE spec 1.1, **[H]** HTSIM runs, **[B]** our browser test, **[I]** our interpretation.
 
 ## 1. Recommendation
 
@@ -28,9 +28,9 @@ This was one server machine running Chromium. **Real student laptops, Firefox an
 | Spine dies, without freezing | 721 µs | **1557 µs** |
 
 - **Freezing matters only if REPS was guessing.** "Stop guessing" is a cure for guessing. With an ACK per packet it makes no clear difference.
-- **The design flaw in *Two safety nets* also needs bundling.** Otherwise REPS leaves the slow path before it costs anything.
+- **With REPS, the design flaw in *Two safety nets* also needs bundling.** Otherwise REPS leaves the slow path before it costs anything. Stage 6 shows the flaw with spraying instead, which needs no switch.
 
-So we add one switch, **"couriers report in groups of four"**, off by default. It turns on during *Silence* and stays on for *Two safety nets*. It costs about a minute, and it fits our main idea: fewer reports, fewer witnesses. ACK bundling was on our Stage 1 "leave out" list; this brings back that one sentence of it.
+So we add one switch, **"couriers report in groups of four"**, off by default. It is on during *Silence*, and on Day 2 of the finale. It costs about a minute, and it fits our main idea: fewer reports, fewer witnesses. ACK bundling was on our Stage 1 "leave out" list; this brings back that one sentence of it.
 
 ## 3. What 3D is for
 
@@ -95,4 +95,4 @@ React and Svelte are both fine technically; that row is a judgement about buildi
 
 1. **Architecture:** a live simulation in each browser, static hosting, no backend.
 2. **3D as the reveal:** 2D for all the thinking, 3D for the final moment.
-3. **The "groups of four" switch,** which *Silence* and *Two safety nets* now depend on.
+3. **The "groups of four" switch,** which *Silence* now depends on.

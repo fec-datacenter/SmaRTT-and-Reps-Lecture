@@ -24,13 +24,20 @@ function play(rule) {
 }
 for (const rule of ['random', 'reuse whatever returns', 'only avoid marked', 'recycle clean']) { const v = Array.from({ length: 4000 }, () => play(rule)); console.log(`  ${rule.padEnd(24)} reaches the goal within 60 couriers: ${(100 * v.filter(isFinite).length / 4000).toFixed(0)}%, typical ${median(v)}`); }
 
-console.log('\n3. THE WALL: one sender, 16 cards, one row per card, time runs right. . clean  m marked  e empty');
-let z = 3 * 48271; const r2 = () => (z = z * 16807 % 2147483647) / 2147483647, d = [...Array(32).keys()];
-do for (let i = 31; i > 0; i--) { const j = r2() * (i + 1) | 0; [d[i], d[j]] = [d[j], d[i]]; } while (d.some((x, i) => (x >> 3) === (i >> 3)));
-const all = d.map((x, i) => ({ src: i, dst: x, size: 8e6 }));
+console.log('\n3. THE WALL: one row per card, time runs right. . clean  m marked  e empty');
+// Bad rows only mean bad roads if a healthy wall is clean. So we count, over every sender and three seeds, how many of 16 rows look bad (>50% not clean) or silent.
+function traffic(k, perRack) { let z = k * 48271; const r = () => (z = z * 16807 % 2147483647) / 2147483647, d = [...Array(32).keys()];
+  do for (let i = 31; i > 0; i--) { const j = r() * (i + 1) | 0; [d[i], d[j]] = [d[j], d[i]]; } while (d.some((x, i) => (x >> 3) === (i >> 3)));
+  return d.map((x, i) => ({ src: i, dst: x, size: 8e6 })).filter(f => f.src % 8 < perRack); }
+const incast = Array.from({ length: 16 }, (_, i) => ({ src: 8 + i, dst: 0, size: 2e6 }));
+const days = [['healthy', {}], ['slow spine', { slow: { 0: .25 } }], ['dead spine', { fail: { spine: 0, from: 0, to: 4e7 } }], ['16:1 incast', { flows: incast }]];
 export const walls = {};
-for (const [name, o] of [['some roads bad', { flows: all, slow: { 0: .25 } }], ['some roads dead', { flows: all, fail: { spine: 0, from: 0, to: 4e7 } }], ['every road bad (16:1 incast)', { flows: Array.from({ length: 16 }, (_, i) => ({ src: 8 + i, dst: 0, size: 2e6 })) }]]) {
-  const r = simulate({ ...o, lb: 'spray', paths: 16, log: true, seed: 2, tmax: 6e5 }), row = Array(16).fill('');
-  for (let i = 0; i < r.LOG.length; i += 6) if (r.LOG[i + 1] === 1 && r.LOG[i] > 1e5) row[r.LOG[i + 2]] += '.me'[r.LOG[i + 4]];
-  walls[name] = row.map(s => s.slice(0, 22)); console.log(`  ${name}`); walls[name].forEach((s, c) => console.log('   ', String(c).padStart(2), s));
-}
+for (const [setup, evenCards, perRack] of [['first idea: random cards, all 32 hosts sending', false, 8], ['fixed: cards dealt evenly, 20 hosts sending', true, 5]]) {
+  console.log(`  ${setup}`);
+  for (const [name, o] of days) { const bad = [], silent = [];
+    for (const seed of [1, 2, 3]) { const flows = o.flows ?? traffic(seed + 2, perRack), r = simulate({ ...o, flows, evenCards, lb: 'spray', cc: 'nscc', paths: 16, log: true, seed, tmax: 5e5 });
+      const row = Array.from({ length: flows.length * 16 }, () => ''); for (let i = 0; i < r.LOG.length; i += 6) if (r.LOG[i] > 1e5) row[r.LOG[i + 1] * 16 + r.LOG[i + 2]] += '.me'[r.LOG[i + 4]];
+      for (let f = 0; f < flows.length; f++) { const mine = row.slice(f * 16, f * 16 + 16); silent.push(mine.filter(x => !x).length); bad.push(mine.filter(x => x && x.replaceAll('.', '').length > x.length / 2).length); }
+      if (evenCards && seed === 2) walls[name] = row.slice(16, 32).map(x => x.slice(0, 22)); }
+    const range = v => (v.sort((a, b) => a - b), `median ${v[v.length >> 1]}, 80% of senders ${v[v.length * .1 | 0]}-${v[v.length * .9 | 0]}`);
+    console.log(`    ${name.padEnd(12)} bad rows: ${range(bad).padEnd(34)} silent rows: ${range(silent)}`); } }

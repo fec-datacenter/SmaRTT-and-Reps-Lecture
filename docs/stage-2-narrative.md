@@ -76,7 +76,7 @@ A training step ends only when its *slowest* flow ends, so one number stays on s
 | 9 | **Four cases** | Decide the action for each combination, then compare with SMaRTT | Doing nothing can be the right move: let REPS try first |
 | 10 | **The vote** | One bad path among many: does the window drop? Then all of them | One window, driven by the *average* across paths |
 | 11 | **Measure, don't guess** | Incast from full speed: repeated cuts against one QuickAdapt jump | Send what actually got through |
-| 12 | **The flaw** | A slow link, and a load balancer that hears too little: adding NSCC makes it *worse*. Find out why | Trims skip the vote. Every design has a price |
+| 12 | **The flaw** | A slow link, and a load balancer that doesn't listen (spraying): adding NSCC makes it *worse*. Find out why | Trims skip the vote. Every design has a price |
 | 13 | **Reopen the case** (3D finale) | Beat 1 again, now with spraying. Read the pattern and make the call | Some → move. All → slow down |
 
 **About beat 12.** Each trimmed packet takes one packet off the shared window directly, without averaging. That is by design in both SMaRTT [S Alg. 4] and UE [U §3.6.13]. It costs nothing while REPS leaves bad paths quickly. It hurts when path selection is deaf (random spraying) or hard of hearing (REPS with bundled ACKs). Switching off only that cut removes the penalty [H, [`lesson.csv`](../research/htsim/lesson.csv), [`lesson_bundled_acks.csv`](../research/htsim/lesson_bundled_acks.csv)].

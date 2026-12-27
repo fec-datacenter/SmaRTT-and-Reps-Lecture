@@ -8,7 +8,7 @@ class Heap{constructor(){this.t=[];this.f=[];this.a=[];this.s=[];this.n=0;this.q
  sw(i,j){for(const k of[this.t,this.f,this.a,this.s]){const x=k[i];k[i]=k[j];k[j]=x}}
  push(t,f,a){let i=this.n++;this.t[i]=t;this.f[i]=f;this.a[i]=a;this.s[i]=this.q++;while(i){const p=(i-1)>>1;if(!this.less(i,p))break;this.sw(i,p);i=p}}
  pop(){const r=[this.t[0],this.f[0],this.a[0]];this.n--;if(this.n){this.sw(0,this.n)}this.t.length=this.f.length=this.a.length=this.s.length=this.n;let i=0;for(;;){let l=2*i+1,m=i;if(l<this.n&&this.less(l,m))m=l;if(l+1<this.n&&this.less(l+1,m))m=l+1;if(m===i)break;this.sw(i,m);i=m}return r}}
-export function simulate({flows,lb='reps',cc='nscc',slow={},fail=null,seed=1,paths=256,noQA=false,noTrimCut=false,freeze=true,log=false,tmax=4e7,bundle=0,thawAfter=1e7}){
+export function simulate({evenCards=false,flows,lb='reps',cc='nscc',slow={},fail=null,seed=1,paths=256,noQA=false,noTrimCut=false,freeze=true,log=false,tmax=4e7,bundle=0,thawAfter=1e7}){
  const R=rng(seed*7919),H=new Heap();let now=0,events=0;const at=(d,f,a)=>H.push(now+d,f,a);
  const st={sent:0,rtx:0,trims:0,lost:0,marks:0,acks:0,early:flows.map(()=>[0,0])};const LOG=log?[]:null,SEG=log?[]:null,QL=log?[]:null;
  const Q=[];const mk=(name,ratio=1,spine=-1,leaf=-1)=>{const q={id:Q.length,name,rate:RATE*ratio,cap:CAP*ratio,lo:ELO*ratio,hi:EHI*ratio,L:[],Hq:[],lh:0,hh:0,b:0,busy:0,spine,leaf,cur:null};Q.push(q);return q};
@@ -20,7 +20,7 @@ export function simulate({flows,lb='reps',cc='nscc',slow={},fail=null,seed=1,pat
  function enq(q,p){if(dead(q)){st.lost++;return}if(!p.trim){if(q.b+p.sz<=q.cap||R()<.5){if(q.b+p.sz>q.cap){const v=q.L.pop();q.b-=v.sz;trim(v);q.Hq.push(v)}q.L.push(p);q.b+=p.sz}else{trim(p);q.Hq.push(p)}}else q.Hq.push(p);if(QL)QL.push(now,q.id,q.b);if(!q.busy)serve(q)}
  function arrive(p){const f=p.f;p.hop++;const sl=f.src/HPL|0,dl=f.dst/HPL|0;
   if(sl===dl){if(p.hop===1)enq(hd[f.dst],p);else recv(p);return}
-  if(p.hop===1){p.sp=hash(f.id*131+seed,p.ev,7)%SPINES;enq(up[sl][p.sp],p)}else if(p.hop===2)enq(dn[dl][p.sp],p);else if(p.hop===3)enq(hd[f.dst],p);else recv(p)}
+  if(p.hop===1){p.sp=evenCards?deal(f.id*131+seed,p.ev):hash(f.id*131+seed,p.ev,7)%SPINES;enq(up[sl][p.sp],p)}else if(p.hop===2)enq(dn[dl][p.sp],p);else if(p.hop===3)enq(hd[f.dst],p);else recv(p)}
  function recv(p){const f=p.f;if(!p.trim&&bundle){f.rx??=new Set();f.wait??=[];const dup=f.rx.has(p.q);if(!dup){f.rx.add(p.q);f.held=(f.held||0)+4096}f.wait.push(p);if(!p.ecn&&!p.ar&&!dup&&f.held<bundle&&f.rx.size<f.n)return;p.with=f.wait;f.wait=[];f.held=0}
   at((p.f.local?2:4)*(LAT+HDR/RATE),p.trim?nack:ack,p)}
  const F=flows.map((x,i)=>{const n=Math.ceil(x.size/4096);return{...x,id:i,n,next:0,rtxq:[],acked:new Uint8Array(n),done:0,inf:0,cwnd:MAXW,avg:0,nic:0,out:new Map(),local:(x.src/HPL|0)===(x.dst/HPL|0),fin:0,ev0:R()*65536|0,buf:Array.from({length:8},()=>({v:0,ok:0})),head:0,cnt:0,fresh:0,frozen:0,thaw:0,exp:0,fh:0,inc:0,rec:0,ign:0,toign:0,ach:0,qaend:0,tqa:0,fi:0,incm:0,ld:0,la:0,log:[]}});
@@ -47,3 +47,6 @@ export function simulate({flows,lb='reps',cc='nscc',slow={},fail=null,seed=1,pat
  let left=F.length;for(const f of F){at(0,send,f);at(RTO,rto,f)}
  while(left&&H.n){const e=H.pop();now=e[0];if(now>tmax)break;events++;e[1](e[2])}
  return{us:Math.max(...F.map(f=>f.fin||Infinity))/1000,events,st,LOG,fin:F.map(f=>f.fin/1000),sp:F.map(f=>hash(f.id*131+seed,f.ev0,7)%SPINES),SEG,QL,queues:Q.map(q=>[q.name,q.spine,q.leaf]),resend:st.rtx/st.sent,heard:st.early.filter(e=>e[0]>=5&&e[1]/e[0]>.5).length/st.early.filter(e=>e[0]>=5).length}}
+
+// evenCards: each sender's cards are dealt evenly over the roads, in a shuffled order. Only for the 16-card wall (see docs/stage-6-review.md).
+const deals=new Map();function deal(who,ev){let d=deals.get(who);if(!d){d=[...Array(8).keys()];for(let i=7;i>0;i--){const j=hash(who,i,99)%(i+1);[d[i],d[j]]=[d[j],d[i]]}deals.set(who,d)}return d[ev%8]}

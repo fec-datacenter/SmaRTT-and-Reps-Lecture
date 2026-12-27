@@ -1,26 +1,26 @@
 # Stage 5: the two sites
 
-Status: **proposed**. Turns the [lesson plan](stage-3-lesson-plan.md) and [technology](stage-4-technology.md) into screens. The pictures are wireframes: they fix content and layout, not the final look.
+Status: **approved**, then corrected in [Stage 6](stage-6-review.md): the wall, Day 2, *Two safety nets* and the opening numbers. Turns the [lesson plan](stage-3-lesson-plan.md) and [technology](stage-4-technology.md) into screens. The pictures are wireframes: they fix content and layout, not the final look.
 
 ## 1. What testing the screens changed
 
-We tested the three riskiest activities in the browser model ([`activities.mjs`](../research/browser-spike/activities.mjs)):
+We tested the three riskiest activities in the browser model ([`activities.mjs`](../research/browser-spike/activities.mjs)), then checked the opening in HTSIM ([`review.csv`](../research/htsim/review.csv)):
 
 | Activity | Result | Change |
 |---|---|---|
 | **The case.** Is the opening fair? | Yes. Both versions sound nearly identical: about 70% of couriers come back empty, all the rest marked, same delay | Use this 3-sender pair. Score it on **two** numbers (below) |
 | **Be REPS.** Can a wrong rule win? | Rarely. Recycling clean cards always wins, typically after 20 couriers. Three wrong rules win 1%, 3% and 11% of the time | Goal is now 12 clean in a row, 4 of 8 roads are bad, and a card is unavailable while its courier is out |
-| **Reopen the case.** Can students see the difference? | Not as planned: mixed together, bad and dead roads look like ordinary noise | Show **one row per card**. Bad roads become bad rows |
+| **Reopen the case.** Can students see the difference? | Not as planned: mixed together, bad and dead roads look like ordinary noise | Show **one row per card**, with cards dealt evenly over the roads. Bad roads become bad rows |
 
 **The opening needs two scores.** In the incast, slowing down does not finish sooner, because the receiver's link is the limit. It stops the waste:
 
 | | Collision: finish / resent per packet | Incast: finish / resent per packet |
 |---|---|---|
-| Do nothing | 1012 µs / 2.0 | 1012 µs / 2.0 |
-| Move | **381 µs / 0.1** | 1009 µs / 1.8 |
-| Slow down | 984 µs / 0.02 | **983 µs / 0.02** |
+| Do nothing | 1013 µs / 1.9 | 1013 µs / 2.0 |
+| Move | **335 µs / 0.0** | 1014 µs / 2.0 |
+| Slow down | 997 µs / 0.02 | **994 µs / 0.02** |
 
-Showing only the finish time would make "slow down" look pointless. Each choice applies to all three senders, and the screen must say so. These figures come from the browser model only: this pair still has to be run in HTSIM.
+Showing only the finish time would make "slow down" look pointless. Each choice applies to all three senders, and the screen must say so. These figures are from HTSIM, where "move" means spraying.
 
 ## 2. Two sites, one kit
 
@@ -68,7 +68,7 @@ The words only pace the class. Anyone who inspects the page can find them, and t
 | **2. The case** | One wall row, two buttons, two scores | Votes by hand, then taps | Scores fill in; turns laptop to a neighbour |
 | **3. One road, every road** | Network, play and rewind, prediction beside it | Predicts, runs ECMP, spraying, then a slow spine | 1991 → 675 → 973 µs |
 | **4. Be REPS** | Cards on the desk, cards on the road, streak counter | Plays by hand, writes the rule | The machine plays the same game |
-| **5. Silence** | Network and card box | Kills a spine. Then switches on "groups of four" and compares freezing on and off | 1557 → 1020 µs |
+| **5. Silence** | Network and card box | With reports in groups of four, kills a spine and compares freezing on and off | 1557 → 1020 µs |
 | **6. Cliffhanger** | Network, resend counter | Switches rate control off | 15 resends per packet. Break question stays on screen |
 
 ![The case](img/screen-case.png)
@@ -81,9 +81,9 @@ The words only pace the class. Anyone who inspects the page can find them, and t
 |---|---|---|---|
 | **1. Recall** | One question, nothing else | Closes the lid halfway, tells a neighbour | – |
 | **2. Two clocks** | One queue; ECN and delay as two lines below it | Drags time to where the two disagree | Names the four combinations |
-| **3. Four cases, one vote** | Empty 2×2, then a slider of bad roads (0–8) and the window | Fills the 2×2; finds where the window drops | Compares with SMaRTT |
-| **4. Two safety nets** | Incast and slow spine side by side, two switches | Turns each rule off, picks a side | The teachers argue |
-| **5. Reopen the case** | Three walls, unlabelled | Votes on each: move, slow down or stop guessing | 3D reveal of each network |
+| **3. Four cases, one vote** | Empty 2×2, then a slider of bad roads (0–8) and the window | Fills the 2×2; finds where the vote starts cutting | One bad road: the vote is quiet, yet the job is slower. Who shrank the window? |
+| **4. Two safety nets** | Incast and half-speed spine side by side, with spraying; two switches | Turns each rule off, picks a side | 973 → 746 µs. The teachers argue |
+| **5. Reopen the case** | A healthy wall for reference, then three unlabelled ones | Votes on each: move, slow down or stop guessing | 3D reveal of each network |
 | **6. Exit** | One pattern, one text box | Writes an answer, then compares with a model answer | What UE requires, suggests and omits |
 
 ![Three walls](img/screen-finale.png)
@@ -133,10 +133,10 @@ A screen that serves no row here should be cut.
 
 ## 8. Open points
 
-- **The wall uses 16 cards;** REPS runs elsewhere in the lesson with 256. The screen should say it shows a small set.
+- **The wall is simplified:** 16 cards dealt evenly and 20 hosts sending. Elsewhere the lesson uses 256 random cards and 32 hosts. The screen must say so. Its outcomes are quoted from the full network.
+- **Day 2's wall** is drawn with one report per card; the real page must draw it with grouped reports.
 - **The wall shows a sprayer's view,** because REPS leaves bad roads so fast that the pattern fades. That is worth saying aloud.
 - **The *Be REPS* odds come from simulated players.** Real students still need the paper-card test.
-- **The opening pair** needs its HTSIM check before we quote it.
 - **Final visual style** is not designed yet.
 
 ## 9. To approve

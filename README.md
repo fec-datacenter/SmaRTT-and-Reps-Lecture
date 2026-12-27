@@ -6,6 +6,7 @@ Teaching unit on REPS, SMaRTT and Ultra Ethernet. Currently in research and desi
 - [Stage 2 narrative](docs/stage-2-narrative.md): the story of the two sessions
 - [Stage 3 lesson plan](docs/stage-3-lesson-plan.md): timetable, prep and comprehension checks
 - [Stage 4 technology](docs/stage-4-technology.md): what we build with, and what we tested first
-- [Stage 5 experience](docs/stage-5-experience.md): both sites, screen by screen (proposed)
+- [Stage 5 experience](docs/stage-5-experience.md): both sites, screen by screen
+- [Stage 6 review](docs/stage-6-review.md): what broke, what we fixed, and the build order (proposed)
 - [`research/htsim/`](research/htsim): the scripts and results behind the simulator tables
 - [`research/browser-spike/`](research/browser-spike): throwaway browser model used to test feasibility, not product code
