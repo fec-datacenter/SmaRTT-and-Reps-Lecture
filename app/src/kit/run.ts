@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import type { RunResult, Settings } from '../engine/types';
 import type { Answer, Job } from './worker';
+import ModelWorker from './worker?worker&inline'; // Inside the page's own code: a network that drops early can't take it away.
 
 export interface Run { settings: Settings; result: RunResult; tookMs: number }
 
@@ -8,10 +9,10 @@ let worker: Worker | null = null;
 let nextId = 0;
 const waiting = new Map<number, { resolve: (a: Answer) => void; reject: (e: Error) => void }>();
 
-/** Starts the background thread. Called early, so the page keeps working if the network drops later. */
+/** Starts the background thread. */
 export function startModel(): Worker {
   if (worker) return worker;
-  worker = new Worker(new URL('./worker.ts', import.meta.url), { type: 'module' });
+  worker = new ModelWorker();
   worker.onmessage = ({ data }: MessageEvent<Answer>) => {
     waiting.get(data.id)?.resolve(data);
     waiting.delete(data.id);

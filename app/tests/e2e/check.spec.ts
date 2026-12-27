@@ -20,6 +20,13 @@ test('the laptop check works with the network off once loaded', async ({ page, c
   await expect(page.getByTestId('same')).toHaveText('yes', { timeout: 45_000 });
 });
 
+test('the model is part of the page, so a network that drops early cannot take it away', async ({ page }) => {
+  await page.route(/worker/, (route) => route.abort());
+  await page.goto('check/');
+  await page.getByRole('button', { name: 'Start the check' }).click();
+  await expect(page.getByTestId('same')).toHaveText('yes', { timeout: 45_000 });
+});
+
 test('the front page gives nothing away', async ({ page }) => {
   await page.goto('./');
   await expect(page.getByRole('heading')).toHaveText('Datacenter networks');
