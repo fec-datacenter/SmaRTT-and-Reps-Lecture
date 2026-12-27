@@ -34,7 +34,7 @@ export function Wall({ rows, columns, label, names = true, step = 20, rowHeight 
         const shown = row.length || empty ? row.slice(0, columns) : Array<Mark>(columns).fill('lost');
         return (
           <g key={i}>
-            {names && <text x={0} y={y + 4.5} fontSize={13} fill="#535b6b">card {i + 1}</text>}
+            {names && <text x={0} y={y + 4.5} fontSize={13} fill="#51605d">card {i + 1}</text>}
             {shown.map((mark, j) => <Shape key={j} mark={mark} x={left + (j + 0.5) * step} y={y} r={r} />)}
           </g>
         );

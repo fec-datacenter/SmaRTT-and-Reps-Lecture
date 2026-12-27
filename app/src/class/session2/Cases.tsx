@@ -63,13 +63,13 @@ function Loops({ next, back }: { next: () => void; back: () => void }) {
         <div className="stack">
           <section className="panel">
             <svg className="chart" viewBox="0 0 700 250" role="img" aria-label="Two separate loops. The ECN bit on a returning report goes to both. REPS uses it to pick the next card. SMaRTT combines it with delay and trims to set the window. There is no connection between REPS and SMaRTT.">
-              <defs><marker id="tip" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10Z" fill="#1d2433" /></marker></defs>
+              <defs><marker id="tip" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10Z" fill="#1c2b2a" /></marker></defs>
               <g className="box"><rect x={10} y={92} width={150} height={66} rx={10} /><text x={85} y={120}>A report returns</text><text x={85} y={142} className="light">card, mark, delay</text></g>
               <g className="box"><rect x={290} y={14} width={170} height={66} rx={10} /><text x={375} y={42}>REPS</text><text x={375} y={64} className="light">reads the mark</text></g>
               <g className="box"><rect x={290} y={170} width={170} height={66} rx={10} /><text x={375} y={198}>SMaRTT</text><text x={375} y={220} className="light">mark, delay, trims</text></g>
               <g className="box end"><rect x={560} y={14} width={130} height={66} rx={10} /><text x={625} y={42}>Which card</text><text x={625} y={64}>next?</text></g>
               <g className="box end"><rect x={560} y={170} width={130} height={66} rx={10} /><text x={625} y={198}>How many</text><text x={625} y={220}>in flight?</text></g>
-              <g stroke="#1d2433" strokeWidth={2.5} fill="none" markerEnd="url(#tip)">
+              <g stroke="#1c2b2a" strokeWidth={2.5} fill="none" markerEnd="url(#tip)">
                 <path d="M160 112C225 105 230 50 286 47" /><path d="M160 138C225 145 230 200 286 203" /><path d="M460 47H556" /><path d="M460 203H556" />
               </g>
               <path d="M375 88V162" stroke="#a9a59b" strokeWidth={2} strokeDasharray="5 5" /><text x={387} y={130} className="svg-note">never talk to each other</text>
@@ -108,7 +108,7 @@ function Vote({ back }: { back: () => void }) {
                 const h = cut * 190, shown = guess && seen.includes(i);
                 return (
                   <g key={i}>
-                    {shown && <rect x={x(i) - 22} y={178 - Math.max(h, 2)} width={44} height={Math.max(h, 2)} rx={3} fill={i === bad ? '#1d2433' : '#aab0bd'} />}
+                    {shown && <rect x={x(i) - 22} y={178 - Math.max(h, 2)} width={44} height={Math.max(h, 2)} rx={3} fill={i === bad ? '#1c2b2a' : '#aab0bd'} />}
                     {shown && <text x={x(i)} y={170 - h} textAnchor="middle" className="svg-note strong">{share(cut)}</text>}
                     <text x={x(i)} y={200} textAnchor="middle" className={`svg-note ${i === bad ? 'strong' : ''}`}>{i}</text>
                   </g>

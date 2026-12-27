@@ -1,11 +1,19 @@
-.bar { display: flex; align-items: center; gap: 1.1rem; }
+.bar { display: flex; align-items: center; gap: 1.1rem; color: var(--on-page); }
+.bar > strong { font-family: var(--slab); }
+.bar :is(.quiet, .small) { color: #dfe6da; }
+.bar :is(.toggle, .plain):enabled { background: transparent; border-color: #a9bdb4; }
+.bar :is(.toggle, .plain):hover:enabled { background: var(--page-edge); }
+.bar .plain:disabled { background: transparent; border-color: var(--page-edge); color: #a9bdb4; }
+.bar .primary { background: var(--folder); border-color: var(--folder); color: var(--ink); }
+.bar .primary:hover:enabled { background: #f8e8bf; }
+.bar input { color: var(--ink); }
 .bar .steps { flex: 1; display: flex; gap: 6px; }
 .step { width: 40px; height: 32px; border: 0; background: none; padding: 0; position: relative; }
-.step::after { content: ''; position: absolute; inset: 13px 0; border-radius: 3px; background: #8b8878; }
-.step:disabled::after { background: var(--edge); }
-.step[aria-current]::after { background: var(--ink); }
+.step::after { content: ''; position: absolute; inset: 13px 0; border-radius: 3px; background: #9fb5aa; }
+.step:disabled::after { background: var(--page-edge); }
+.step[aria-current]::after { background: var(--folder); }
 .block { flex: 1; outline: none; }
-.foot { border-top: 1px solid var(--edge); padding-top: 0.7rem; justify-content: space-between; }
+.foot { border-top: 1px solid var(--page-edge); padding-top: 0.7rem; justify-content: space-between; }
 @media (max-width: 620px) { .bar { flex-wrap: wrap; } }
 .chart { display: block; width: 100%; height: auto; }
 .svg-note { font-size: 13px; fill: var(--quiet); }

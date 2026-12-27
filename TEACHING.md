@@ -30,10 +30,6 @@ Say a word aloud to open its block. It also opens everything before it, so latec
 
 After two wrong tries, students can open the next block anyway. To change the words, edit `app/src/data/words.ts` and this table.
 
-## Two looks to choose from
-
-Add `?look=desk` or `?look=signs` to any student link to see a visual direction. Without it you get the plain one. Pick one, and the other goes.
-
 ## Before class
 
 1. Ask students to open `/check/` and send you the result. Lend a second laptop to anyone whose result is not "ready".

@@ -22,14 +22,11 @@ test('the finale shows in 3D where the laptop can, and always leaves a picture',
   await expect(page.locator('canvas.network')).toBeVisible();
 });
 
-for (const look of ['desk', 'signs'])
-  test(`the ${look} look is readable`, async ({ page }) => {
-    await page.goto(`class/?look=${look}`);
+test('every block is readable before it is played', async ({ page }) => {
+  await page.goto('class/');
+  await expectAccessible(page);
+  for (const word of ['river', 'candle', 'silver', 'garden', 'rocket', 'pepper', 'castle', 'orange', 'winter', 'forest', 'button']) {
+    await open(page, word);
     await expectAccessible(page);
-    for (const word of ['river', 'candle', 'silver', 'garden', 'rocket', 'pepper', 'castle', 'orange', 'winter', 'forest', 'button']) {
-      await open(page, word);
-      await expectAccessible(page);
-    }
-    await page.goto(`prep/?look=${look}`);
-    await expectAccessible(page);
-  });
+  }
+});

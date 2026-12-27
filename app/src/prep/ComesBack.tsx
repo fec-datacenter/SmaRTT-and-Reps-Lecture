@@ -38,12 +38,12 @@ export function ComesBack({ done, finish }: StepProps) {
       <div className="panes">
         <section className="panel stack">
           <svg className="chart" viewBox="0 0 700 128" role="img" aria-label={`${senders} senders share one queue. ${state.queue.length} of ${ROOM} places taken. ${cut ? 'The link behind it is cut.' : ''}`}>
-            {Array.from({ length: 4 }, (_, i) => <g key={i} opacity={i < senders ? 1 : 0.18}><rect x={6} y={6 + i * 30} width={22} height={22} fill="#1d2433" /><path d={`M32 ${17 + i * 30}L150 62`} stroke="#1d2433" strokeWidth={2} /></g>)}
-            <rect x={156} y={38} width={ROOM * 40 + 8} height={48} rx={5} fill="none" stroke="#1d2433" strokeWidth={2.5} />
+            {Array.from({ length: 4 }, (_, i) => <g key={i} opacity={i < senders ? 1 : 0.18}><rect x={6} y={6 + i * 30} width={22} height={22} fill="#1c2b2a" /><path d={`M32 ${17 + i * 30}L150 62`} stroke="#1c2b2a" strokeWidth={2} /></g>)}
+            <rect x={156} y={38} width={ROOM * 40 + 8} height={48} rx={5} fill="none" stroke="#1c2b2a" strokeWidth={2.5} />
             {state.queue.map((_, i) => <rect key={i} x={160 + (ROOM - 1 - i) * 40 + 4} y={44} width={32} height={36} rx={4} fill="#aab0bd" />)}
             <line x1={160 + (ROOM - MARK_ABOVE) * 40} x2={160 + (ROOM - MARK_ABOVE) * 40} y1={28} y2={96} stroke={MARKED} strokeWidth={2.5} strokeDasharray="5 4" />
             <text x={160 + (ROOM - MARK_ABOVE) * 40} y={114} textAnchor="middle" className="svg-note">marks if the queue reaches past here</text>
-            <path d="M488 62H650" stroke={cut ? '#a9a59b' : '#1d2433'} strokeWidth={5} strokeDasharray={cut ? '4 12' : undefined} />
+            <path d="M488 62H650" stroke={cut ? '#a9a59b' : '#1c2b2a'} strokeWidth={5} strokeDasharray={cut ? '4 12' : undefined} />
             <text x={569} y={48} textAnchor="middle" className="svg-note strong">{cut ? 'cut' : 'link'}</text>
             <rect x={655} y={46} width={32} height={32} fill="#8fa1a8" /><text x={671} y={96} textAnchor="middle" className="svg-note">receiver</text>
           </svg>

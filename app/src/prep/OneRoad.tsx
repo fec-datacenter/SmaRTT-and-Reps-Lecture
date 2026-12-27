@@ -20,7 +20,7 @@ export function OneRoad({ done, finish }: StepProps) {
       <h1>One road for the whole flow</h1>
       <div className="panes">
         <section className="panel stack">
-          <SmallNetwork label={`Flow 1 takes road ${a + 1}. Flow 2 takes road ${b + 1}. ${collide ? 'They collide.' : 'They do not meet.'}`} paths={[{ from: 0, road: a, color: '#1d2433' }, { from: 1, road: b, color: '#7f8bb0', dashed: true }]} />
+          <SmallNetwork label={`Flow 1 takes road ${a + 1}. Flow 2 takes road ${b + 1}. ${collide ? 'They collide.' : 'They do not meet.'}`} paths={[{ from: 0, road: a, color: '#1c2b2a' }, { from: 1, road: b, color: '#7f8bb0', dashed: true }]} />
           <div className="row spread">
             <button className="primary" onClick={again}>Roll the hash again</button>
             <p role="status">{collide ? <strong>Collision. Each flow gets half the road: {time} µs. {ROADS - 1} roads sit idle.</strong> : <>No collision: {time} µs each.</>}</p>

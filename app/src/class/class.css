@@ -9,7 +9,7 @@
 .two-choices .choice strong { display: block; font-size: 1.25rem; }
 .cards { display: flex; flex-wrap: wrap; gap: 0.55rem; min-height: 94px; }
 .history { display: flex; flex-wrap: wrap; gap: 5px; min-height: 16px; }
-.question { display: grid; place-content: center; text-align: center; flex: 1; font-size: 1.5rem; gap: 1.2rem; min-height: 46vh; max-width: 24em; margin: 0 auto; }
+.question { color: var(--on-page); display: grid; place-content: center; text-align: center; flex: 1; font-size: 1.5rem; gap: 1.2rem; min-height: 46vh; max-width: 24em; margin: 0 auto; }
 .question h1 { font-size: 2.4rem; }
 .slots { display: flex; gap: 4px; }
 .slots i { width: 17px; height: 22px; border: 1.5px solid #8b8878; border-radius: 3px; }
@@ -24,7 +24,7 @@
 select { font: inherit; font-weight: 600; color: inherit; background: var(--panel); border: 2px solid var(--ink); border-radius: 9px; min-height: 44px; padding: 0 0.6rem; width: 100%; max-width: 15rem; }
 select:disabled { border-color: var(--edge); color: var(--quiet); opacity: 1; }
 .grid .answer { margin-top: 0.6rem; }
-.box rect { fill: var(--soft); stroke: #1d2433; stroke-width: 2; }
+.box rect { fill: var(--soft); stroke: #1c2b2a; stroke-width: 2; }
 .box text { font-size: 16px; font-weight: 700; text-anchor: middle; fill: var(--ink); }
 .box text.light { font-size: 13px; font-weight: 400; fill: var(--quiet); }
 .box.end rect { fill: #fff; stroke-dasharray: 5 4; }

@@ -15,8 +15,8 @@ export function HowMany({ done, finish }: StepProps) {
             <text x={0} y={18} className="svg-note strong">Waiting in the queue: {waiting}</text>
             {Array.from({ length: waiting }, (_, i) => <rect key={i} x={236 - i * 20} y={50} width={14} height={36} rx={3} fill="#7d879a" />)}
             <text x={280} y={18} className="svg-note strong">On the road, there and back</text>
-            <rect x={262} y={42} width={432} height={52} rx={26} fill="#f4f2ec" stroke="#1d2433" strokeWidth={2.5} />
-            {Array.from({ length: FITS }, (_, i) => <rect key={i} x={284 + i * 50} y={52} width={36} height={32} rx={4} fill={i < moving ? '#1d2433' : 'none'} stroke="#8b8878" strokeDasharray={i < moving ? undefined : '4 4'} />)}
+            <rect x={262} y={42} width={432} height={52} rx={26} fill="#f3f0e2" stroke="#1c2b2a" strokeWidth={2.5} />
+            {Array.from({ length: FITS }, (_, i) => <rect key={i} x={284 + i * 50} y={52} width={36} height={32} rx={4} fill={i < moving ? '#1c2b2a' : 'none'} stroke="#8b8878" strokeDasharray={i < moving ? undefined : '4 4'} />)}
             <text x={262} y={124} className="svg-note">Speed: {Math.round((moving / FITS) * 100)}% of the link</text>
             <text x={694} y={124} textAnchor="end" className="svg-note">Extra delay: {waiting ? `${waiting} packets` : 'none'}</text>
           </svg>

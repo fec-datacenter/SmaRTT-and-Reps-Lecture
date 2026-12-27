@@ -20,12 +20,12 @@ export function Slowest({ done, finish }: StepProps) {
                 <g key={i}>
                   <text x={0} y={y + 20} className="svg-note strong">Flow {i + 1}</text>
                   <rect x={x(t)} y={y} width={x(end) - x(t)} height={28} className="waiting" />
-                  <rect x={70} y={y} width={x(t) - 70} height={28} rx={4} fill={i === 2 ? '#1d2433' : '#aab0bd'} />
+                  <rect x={70} y={y} width={x(t) - 70} height={28} rx={4} fill={i === 2 ? '#1c2b2a' : '#aab0bd'} />
                   {end - t > 150 && <text x={(x(t) + x(end)) / 2} y={y + 19} textAnchor="middle" className="svg-note">waiting</text>}
                 </g>
               );
             })}
-            <line x1={x(end)} x2={x(end)} y1={4} y2={188} stroke="#1d2433" strokeWidth={2.5} />
+            <line x1={x(end)} x2={x(end)} y1={4} y2={188} stroke="#1c2b2a" strokeWidth={2.5} />
             <text x={x(end)} y={208} textAnchor="middle" className="svg-note strong">step ends: {end} µs</text>
           </svg>
           <div className="player">

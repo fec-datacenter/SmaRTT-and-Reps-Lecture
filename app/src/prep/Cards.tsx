@@ -44,7 +44,7 @@ export function Cards({ done, finish }: StepProps) {
           <div className="row" role="group" aria-label="Route cards">
             {Array.from({ length: CARDS }, (_, i) => i + 1).map((c) => <button key={c} className="toggle number" aria-pressed={c === card} aria-label={`Card ${c}`} onClick={() => choose(c)}>{c}</button>)}
           </div>
-          <SmallNetwork label={`Card ${card} leads to road ${road + 1}.`} paths={[{ from: 0, road, color: '#1d2433' }]} />
+          <SmallNetwork label={`Card ${card} leads to road ${road + 1}.`} paths={[{ from: 0, road, color: '#1c2b2a' }]} />
           {order && <p role="status">Packets arrive in this order: <strong>{order.join(', ')}</strong></p>}
         </section>
         <section className="panel stack">
