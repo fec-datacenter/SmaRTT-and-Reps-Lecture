@@ -68,7 +68,7 @@ SMaRTT also contradicts itself: the text caps the window at 1.5 BDP, Algorithm 4
 ## 4. Two results that complicate the story (use them)
 
 1. **On a healthy network, REPS barely beats random spraying.** REPS's own close-up shows about 4% [R §4.3.1], and the two curves nearly overlap in SMaRTT Fig. 3. REPS earns its place with uneven or failing links: 1400 → 799 µs with one half-speed uplink [R Fig. 4].
-2. **Adding NSCC can hurt.** With 2 links slowed to 25%, REPS + NSCC took 911 µs against 777 µs for REPS with a fixed window [H]. In the slowest flows, all the cuts came from trims. Trims on one slow path shrink the single window shared by every path **[I]**. That is the price of "one window for all paths", and a strong discussion question.
+2. **Adding NSCC can hurt.** With 2 links slowed to 25%, REPS + NSCC took 911 µs against 777 µs for REPS with a fixed window [H]. In the slowest flows, all the cuts came from trims. Trims on one slow path shrink the single window shared by every path (confirmed in Stage 2: without that cut, 793 µs). That is the price of "one window for all paths", and a strong discussion question.
 
 ## 5. Scope
 

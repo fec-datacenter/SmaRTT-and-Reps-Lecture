@@ -1,0 +1,48 @@
+diff --git a/htsim/sim/uec.cpp b/htsim/sim/uec.cpp
+index 7fbcd99..d1c172e 100644
+--- a/htsim/sim/uec.cpp
++++ b/htsim/sim/uec.cpp
+@@ -1,3 +1,6 @@
++#include <cstdlib>
++#include <array>
++#include <map>
+ // -*- c-basic-offset: 4; indent-tabs-mode: nil -*-
+ #include "uec.h"
+ #include <math.h>
+@@ -1307,7 +1310,19 @@ void UecSrc::dontUpdateCwndOnAck(bool skip, simtime_picosec delay, mem_b newly_a
+ }
+ 
+ 
++// Teaching probe: what does a sender see? Counts ACKs by (ECN, delay) and trims, per 20 us.
++struct SignalProbe {
++    std::map<int, std::array<uint64_t,6>> n; // clear, late(delay only), early(ECN only), both, trim, last-hop trim
++    void add(int k) { n[int(timeAsUs(EventList::getTheEventList().now()) / 20)][k]++; }
++    std::map<std::pair<uint32_t,int>, std::array<uint64_t,2>> f; // per flow, per 20 us: ACKs, marked ACKs
++    void flow(uint32_t id, bool m) { auto& c = f[{id, int(timeAsUs(EventList::getTheEventList().now()) / 20)}]; c[0]++; c[1] += m; }
++    ~SignalProbe() { for (auto& [k,c] : f) std::cout << "FLOWSIG " << k.first << " " << k.second*20 << " " << c[0] << " " << c[1] << std::endl; for (auto& [t,c] : n) { std::cout << "SIGNAL " << t*20; for (auto v : c) std::cout << " " << v; std::cout << std::endl; } }
++};
++static SignalProbe signal_probe;
++
+ void UecSrc::updateCwndOnAck_NSCC(bool skip, simtime_picosec delay, mem_b newly_acked_bytes) {
++    signal_probe.flow(_flow.flow_id(), skip);
++    signal_probe.add((skip ? 2 : 0) + (delay >= _target_Qdelay ? 1 : 0));
+     // bool can_decrease = _exp_avg_ecn > _ecn_thresh;
+ 
+     if (quick_adapt(false, skip, delay))
+@@ -1357,6 +1372,7 @@ void UecSrc::updateCwndOnAck_NSCC(bool skip, simtime_picosec delay, mem_b newly_
+ }
+ 
+ void UecSrc::updateCwndOnNack_NSCC(bool skip, mem_b nacked_bytes, bool last_hop) {
++    signal_probe.add(last_hop ? 5 : 4);
+     bool adjust_cwnd = true;
+ 
+     _bytes_ignored += nacked_bytes;
+@@ -1377,7 +1393,7 @@ void UecSrc::updateCwndOnNack_NSCC(bool skip, mem_b nacked_bytes, bool last_hop)
+         adjust_cwnd = false;
+     }
+ 
+-    if (adjust_cwnd && (!_receiver_based_cc || !last_hop)) {
++    if (!getenv("NO_TRIM_CUT") && adjust_cwnd && (!_receiver_based_cc || !last_hop)) {
+         _cwnd -= nacked_bytes;
+         set_cwnd_bounds();
+     }

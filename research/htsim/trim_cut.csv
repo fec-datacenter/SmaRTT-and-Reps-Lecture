@@ -1,0 +1,7 @@
+scenario,load_balancer,trim_cut,runs,max_fct_us_median,max_fct_us_min,max_fct_us_max
+slowlinks,reps,on,5,911,880,953
+slowlinks,reps,off,5,793,777,798
+slowlinks,ops,on,5,1051,972,1261
+slowlinks,ops,off,5,856,834,902
+incast,reps,on,5,5243,5236,5249
+incast,reps,off,5,5248,5241,5264
