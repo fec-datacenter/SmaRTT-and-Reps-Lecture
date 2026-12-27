@@ -1,0 +1,49 @@
+/* Two directions for the teachers to choose from. The four symbols keep their shapes and colours in both. */
+@import '@fontsource/zilla-slab/latin-500.css';
+@import '@fontsource/zilla-slab/latin-700.css';
+@import '@fontsource-variable/overpass/wght.css';
+
+/* A. Dispatch desk: paper on a dark desk, a manila folder tab for the title, punched cards. */
+[data-look='desk'] {
+  --page: #23413f; --panel: #fffef9; --ink: #1c2b2a; --quiet: #51605d; --edge: #d5d3c4; --soft: #f3f0e2;
+}
+[data-look='desk'] :is(h1, h2, .big, .bar > strong, .route-card, .question) { font-family: 'Zilla Slab', Rockwell, Georgia, serif; font-weight: 700; letter-spacing: 0; }
+[data-look='desk'] .bar { color: #f3f0e2; }
+[data-look='desk'] .bar :is(.quiet, .link, label) { color: #dfe6da; }
+[data-look='desk'] .bar .small { color: #dfe6da; }
+[data-look='desk'] .bar :is(.toggle, .plain) { background: transparent; border-color: #a9bdb4; color: #f3f0e2; }
+[data-look='desk'] .bar .plain:disabled { opacity: 0.75; color: #c7d3cb; }
+[data-look='desk'] .bar .primary { background: #f0d9a0; border-color: #f0d9a0; color: #1c2b2a; }
+[data-look='desk'] .bar input { border-color: #f3f0e2; color: var(--ink); }
+[data-look='desk'] .foot { border-color: #3f615d; }
+[data-look='desk'] .step::after { background: #9fb5aa; }
+[data-look='desk'] .step:disabled::after, [data-look='desk'] .prep .step:not(.done, [aria-current])::after { background: #3f615d; }
+[data-look='desk'] .step[aria-current]::after { background: #f0d9a0; }
+[data-look='desk'] :focus-visible { outline-color: #6da0ff; }
+[data-look='desk'] .panel :focus-visible { outline-color: var(--focus); }
+[data-look='desk'] main > h1, [data-look='desk'] main > .spread { background: #f0d9a0; border-radius: 10px 10px 0 0; padding: 0.55rem 1.2rem 0.4rem; margin-bottom: -0.95rem; }
+[data-look='desk'] main > h1 { width: fit-content; }
+[data-look='desk'] main > h1 + .panes > :first-child, [data-look='desk'] main > h1 + .panel, [data-look='desk'] main > h1 + .panes > .stack > .panel:first-child { border-top-left-radius: 0; }
+[data-look='desk'] main > :is(.answer, .summary-line), [data-look='desk'] .question { color: #f3f0e2; border-color: #f0d9a0; }
+[data-look='desk'] main > header { color: #f3f0e2; }
+[data-look='desk'] .panel { border: 0; border-radius: 4px 10px 10px; box-shadow: 0 1px 0 #d5d3c4, 0 6px 14px rgb(0 0 0 / 0.28); }
+[data-look='desk'] .route-card { background: #fdf3d7; }
+[data-look='desk'] .route-card::before { background: #fffef9; }
+[data-look='desk'] .route-card.away { background: #efece0; }
+
+/* B. Road signs: highway lettering, blue sign boards, route-shield cards, on daylight grey. */
+[data-look='signs'] {
+  --page: #e4e8ea; --panel: #ffffff; --ink: #143a63; --quiet: #45586b; --edge: #c8d1d8; --soft: #eef2f5;
+}
+[data-look='signs'] body, [data-look='signs'] :is(button, input, textarea, select) { font-family: 'Overpass Variable', system-ui, sans-serif; }
+[data-look='signs'] main > h1, [data-look='signs'] main > .spread { background: #143a63; color: #fff; border-radius: 12px; padding: 0.75rem 1.2rem 0.6rem; font-weight: 700; box-shadow: inset 0 0 0 3px #143a63, inset 0 0 0 5px #fff; }
+[data-look='signs'] main > .spread .toggle { border-color: #fff; background: transparent; color: #fff; }
+[data-look='signs'] main > .spread .toggle[aria-pressed='true'] { background: #fff; color: #143a63; }
+[data-look='signs'] main > .spread .toggle:disabled { color: #c3d0dd; border-color: #6d88a4; }
+[data-look='signs'] .panel { border: 0; border-radius: 12px; }
+[data-look='signs'] .big { font-weight: 800; }
+[data-look='signs'] .route-card { border-radius: 14px; border-width: 3px; box-shadow: inset 0 0 0 3px #fff; padding-top: 4px; font-weight: 800; }
+[data-look='signs'] .route-card::before { display: none; }
+[data-look='signs'] .route-card:not(.new, .away) { background: #143a63; color: #fff; }
+[data-look='signs'] .route-card:not(.new, .away) small { background: #fff; border-radius: 5px; padding: 2px 5px 0; }
+[data-look='signs'] button.route-card:hover:enabled:not(.new) { background: #1f4f84; }

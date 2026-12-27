@@ -1,6 +1,7 @@
 import { Component, StrictMode, type ReactNode } from 'react';
 import { createRoot } from 'react-dom/client';
 import './kit.css';
+import './looks.css';
 
 /** Never leaves a blank page: if something breaks, say so and offer a way on. */
 class Safety extends Component<{ children: ReactNode }, { failed: string | null }> {
@@ -21,6 +22,11 @@ class Safety extends Component<{ children: ReactNode }, { failed: string | null 
   }
 }
 
+/** Milestone 4: two visual directions to compare, with ?look=desk or ?look=signs. Keep one, delete the other. */
+const LOOKS = ['desk', 'signs'];
+
 export function mount(page: ReactNode) {
+  const look = new URLSearchParams(location.search).get('look');
+  if (look && LOOKS.includes(look)) document.documentElement.dataset.look = look;
   createRoot(document.getElementById('app')!).render(<StrictMode><Safety>{page}</Safety></StrictMode>);
 }

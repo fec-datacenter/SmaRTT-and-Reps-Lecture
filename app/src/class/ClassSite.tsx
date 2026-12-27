@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { GLOSSARY } from '../data/words';
 import { Dialog } from '../kit/Dialog';
+import { prepare3D } from '../kit/Network3D';
 import { UeSimulator, YourRun } from '../kit/parts';
 import { startModel } from '../kit/run';
 import { startOver, useSaved } from '../kit/saved';
@@ -21,7 +22,7 @@ export function ClassSite({ teacher = false, onBlock }: { teacher?: boolean; onB
   const current = Math.min(clamp(saved.current), opened);
   const block = BLOCKS[current];
 
-  useEffect(() => { startModel(); }, []);
+  useEffect(() => { startModel(); prepare3D(); }, []);
   useEffect(() => { onBlock?.(current); }, [current, onBlock]);
 
   function go(index: number) {

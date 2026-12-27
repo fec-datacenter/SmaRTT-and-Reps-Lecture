@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { finale, type Answer } from '../../data/quoted';
 import { wallDays } from '../../data/scenarios';
 import type { Settings } from '../../engine/types';
+import { can3D } from '../../kit/Network3D';
 import { UeSimulator, us } from '../../kit/parts';
 import { prepare, useRun } from '../../kit/run';
 import { RunView } from '../../kit/RunView';
@@ -35,6 +36,8 @@ const allClean = (w: { bad: number; silent: number }) => w.bad + w.silent === 0;
 
 export function Reopen() {
   const [votes, setVotes] = useSaved<Partial<Record<Day, Answer>>>('reopen.votes', {});
+  const [threeD, setThreeD] = useSaved('reopen.3d', false);
+  const [able] = useState(can3D);
   const [day, setDay] = useState<Day>(1);
   const { settings, best, pattern, cause, typical, note } = DAYS[day];
   const vote = votes[day] ?? null;
@@ -66,8 +69,11 @@ export function Reopen() {
             </div>
             {vote && (
               <div className="reveal">
-                <h3>The network behind the wall</h3>
-                <RunView settings={settings} host={today.view ? { id: today.view.host, name: 'you' } : undefined} label={`Network on day ${day}. ${cause}`} />
+                <div className="row spread">
+                  <h3>The network behind the wall</h3>
+                  {able && <button className="toggle" aria-pressed={threeD} onClick={() => setThreeD(!threeD)}>3D</button>}
+                </div>
+                <RunView threeD={threeD && able} settings={settings} host={today.view ? { id: today.view.host, name: 'you' } : undefined} label={`Network on day ${day}. ${cause}`} />
               </div>
             )}
           </div>
