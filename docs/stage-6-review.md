@@ -1,6 +1,6 @@
 # Stage 6: critical review
 
-Status: **proposed**. We tried to break the plan from Stages 1–5. This page lists what broke, what we changed, and where the project stops. Tags: **[H]** HTSIM runs ([`review.csv`](../research/htsim/review.csv)), **[B]** browser model, **[I]** our judgement.
+Status: **approved**. We tried to break the plan from Stages 1–5. This page lists what broke, what we changed, and where the project stops. Tags: **[H]** HTSIM runs ([`review.csv`](../research/htsim/review.csv)), **[B]** browser model, **[I]** our judgement.
 
 ## 1. Verdict
 
@@ -118,4 +118,4 @@ None needs code. Do them before the build, or at least before milestone 1 is fin
 
 1. **The three fixes:** the wall, Day 2, and *Two safety nets* with spraying.
 2. **The build order,** with the device check first and 3D last, cut if it adds nothing.
-3. **The people tests,** which you and Ziv would run.
+3. **The people tests,** run by the two teachers.

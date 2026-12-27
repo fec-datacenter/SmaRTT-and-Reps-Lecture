@@ -1,12 +1,14 @@
 # SMaRTT and REPS lecture
 
-Teaching unit on REPS, SMaRTT and Ultra Ethernet. Currently in research and design; nothing is implemented yet.
+Teaching unit on REPS, SMaRTT and Ultra Ethernet. Research and design are finished; nothing is implemented yet.
+
+**To build it, start with [`PROJECT_BRIEF.md`](PROJECT_BRIEF.md).** The rest is the reasoning behind it:
 
 - [Stage 1 report](docs/stage-1-report.md): what is worth teaching, checked against the papers, the UE spec and the simulator
 - [Stage 2 narrative](docs/stage-2-narrative.md): the story of the two sessions
 - [Stage 3 lesson plan](docs/stage-3-lesson-plan.md): timetable, prep and comprehension checks
 - [Stage 4 technology](docs/stage-4-technology.md): what we build with, and what we tested first
 - [Stage 5 experience](docs/stage-5-experience.md): both sites, screen by screen
-- [Stage 6 review](docs/stage-6-review.md): what broke, what we fixed, and the build order (proposed)
+- [Stage 6 review](docs/stage-6-review.md): what broke, what we fixed, and the build order
 - [`research/htsim/`](research/htsim): the scripts and results behind the simulator tables
 - [`research/browser-spike/`](research/browser-spike): throwaway browser model used to test feasibility, not product code

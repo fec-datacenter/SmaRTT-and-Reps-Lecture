@@ -134,7 +134,6 @@ A screen that serves no row here should be cut.
 ## 8. Open points
 
 - **The wall is simplified:** 16 cards dealt evenly and 20 hosts sending. Elsewhere the lesson uses 256 random cards and 32 hosts. The screen must say so. Its outcomes are quoted from the full network.
-- **Day 2's wall** is drawn with one report per card; the real page must draw it with grouped reports.
 - **The wall shows a sprayer's view,** because REPS leaves bad roads so fast that the pattern fades. That is worth saying aloud.
 - **The *Be REPS* odds come from simulated players.** Real students still need the paper-card test.
 - **Final visual style** is not designed yet.

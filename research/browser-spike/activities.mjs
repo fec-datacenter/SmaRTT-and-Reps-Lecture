@@ -30,7 +30,7 @@ function traffic(k, perRack) { let z = k * 48271; const r = () => (z = z * 16807
   do for (let i = 31; i > 0; i--) { const j = r() * (i + 1) | 0; [d[i], d[j]] = [d[j], d[i]]; } while (d.some((x, i) => (x >> 3) === (i >> 3)));
   return d.map((x, i) => ({ src: i, dst: x, size: 8e6 })).filter(f => f.src % 8 < perRack); }
 const incast = Array.from({ length: 16 }, (_, i) => ({ src: 8 + i, dst: 0, size: 2e6 }));
-const days = [['healthy', {}], ['slow spine', { slow: { 0: .25 } }], ['dead spine', { fail: { spine: 0, from: 0, to: 4e7 } }], ['16:1 incast', { flows: incast }]];
+const days = [['healthy', {}], ['slow spine', { slow: { 0: .25 } }], ['dead spine', { bundle: 16384, fail: { spine: 0, from: 0, to: 4e7 } }], ['16:1 incast', { flows: incast }]];
 export const walls = {};
 for (const [setup, evenCards, perRack] of [['first idea: random cards, all 32 hosts sending', false, 8], ['fixed: cards dealt evenly, 20 hosts sending', true, 5]]) {
   console.log(`  ${setup}`);
@@ -41,3 +41,10 @@ for (const [setup, evenCards, perRack] of [['first idea: random cards, all 32 ho
       if (evenCards && seed === 2) walls[name] = row.slice(16, 32).map(x => x.slice(0, 22)); }
     const range = v => (v.sort((a, b) => a - b), `median ${v[v.length >> 1]}, 80% of senders ${v[v.length * .1 | 0]}-${v[v.length * .9 | 0]}`);
     console.log(`    ${name.padEnd(12)} bad rows: ${range(bad).padEnd(34)} silent rows: ${range(silent)}`); } }
+
+console.log('\n4. TWO CLOCKS: one queue, one courier leaves per tick, two arrive per tick for 30 ticks, then one every second tick.');
+for (const markAbove of [6, 12]) { const q = [], seen = [];
+  for (let t = 0; t < 120; t++) { for (let i = 0; i < (t < 30 ? 2 : t % 2); i++) q.push(q.length); // each packet remembers the queue it found
+    const found = q.shift(); if (found === undefined) continue;
+    const now = `${q.length > markAbove ? 'mark' : 'no mark'} + ${found >= 21 ? 'late' : 'on time'}`; if (seen.at(-1) !== now) seen.push(now); }
+  console.log(`  mark above ${String(markAbove).padEnd(2)} waiting, late means 21+ waiting: ${seen.join(' -> ')}`); }
