@@ -3,6 +3,7 @@
 # {ECMP, oblivious spraying, REPS} x {fixed window, NSCC} x {permutation, permutation+2 slow links, 32:1 incast}
 # Usage: run_matrix.sh <path to a built uet-htsim checkout> <output dir>
 # Tested with ultraethernet/uet-htsim @ 65ea315. Takes about a minute on 4 cores.
+# One ACK per packet by default, as in the REPS paper. ACK_BYTES=16384 gives the simulator's (and UE's) bundled default.
 set -euo pipefail
 HT=$(realpath "$1"); mkdir -p "$2"; OUT=$(realpath "$2"); HERE=$(cd "$(dirname "$0")" && pwd)
 cd "$HT/htsim/sim/datacenter"
@@ -13,7 +14,7 @@ for s in $SEEDS; do
 done
 run() { # name, args...
   local n=$1; shift
-  ../build/datacenter/htsim_uec -topo topologies/fat_tree_128_1os.topo -end 40000 -o "$OUT/$n.dat" "$@" > "$OUT/$n.txt" 2>&1 \
+  ../build/datacenter/htsim_uec -topo topologies/fat_tree_128_1os.topo -end 40000 -sack_threshold "${ACK_BYTES:-1}" -o "$OUT/$n.dat" "$@" > "$OUT/$n.txt" 2>&1 \
     || { echo "FAILED: $n" >&2; return 1; }
   rm -f "$OUT/$n.dat"
 }

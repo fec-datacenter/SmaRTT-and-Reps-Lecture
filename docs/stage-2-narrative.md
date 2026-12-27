@@ -2,13 +2,15 @@
 
 Status: **approved**. [Stage 3](stage-3-lesson-plan.md) moves the story to a smaller network, so its numbers differ, and merges beats 11 and 12. Builds on the approved [Stage 1 report](stage-1-report.md). Source tags are the same: **[R]** REPS, **[S]** SMaRTT, **[U]** UE spec 1.1, **[H]** our simulator runs, **[I]** our interpretation.
 
+> **Corrected in Stage 4.** Our first runs used the simulator's default, where about four clean packets share one ACK. The REPS paper mainly assumes one ACK per packet, so all numbers here now use that. The central idea did not change: the table in §1 moved by one point.
+
 ## 1. What changed since Stage 1
 
 Our spine was "bad path, or too much load?" It hides a trap: it sounds as if the sender can read the answer off an ACK. It cannot. We measured what each sender hears in its first 80 µs **[H]**:
 
 | Share of senders hearing "congested" on more than half their ACKs | One path per flow (ECMP) | Many paths (REPS) |
 |---|---|---|
-| **Path problem** (permutation, some paths collide) | 89% | **0%** |
+| **Path problem** (permutation, some paths collide) | 88% | **0%** |
 | **Load problem** (32 → 1 incast) | 100% | **100%** |
 
 With one path, the two problems sound almost the same. With many paths, they separate completely. So the sharper version of the spine is:
@@ -58,7 +60,7 @@ A training step ends only when its *slowest* flow ends, so one number stays on s
 |---|---|---|---|
 | 1 | **The case** | Everyone is a sender with the same bad feedback. Move or slow down? Half are in a collision, half in an incast, and nobody is told | "The same evidence needed opposite answers" |
 | 2 | **One road** | ECMP pins flows to colliding paths while other links sit idle | One path = one witness |
-| 3 | **Every road** | Spray packets. The number falls: 3246 → 784 µs [H] | Many paths, if reordering is allowed |
+| 3 | **Every road** | Spray packets. The number falls: 3034 → 790 µs [H] | Many paths, if reordering is allowed |
 | 4 | **Spraying is deaf** | One uplink drops to half speed; spraying keeps feeding it | Using all paths ≠ listening to them |
 | 5 | **Be REPS** | Pick cards by hand from returning ACKs, and find the rule before we name it | Good card back → reuse. Marked → drop |
 | 6 | **Silence** | A link dies. No ACKs return, so nothing refills the cards, and random guesses keep hitting the dead link | Freezing: stop guessing |
@@ -74,10 +76,10 @@ A training step ends only when its *slowest* flow ends, so one number stays on s
 | 9 | **Four cases** | Decide the action for each combination, then compare with SMaRTT | Doing nothing can be the right move: let REPS try first |
 | 10 | **The vote** | One bad path among many: does the window drop? Then all of them | One window, driven by the *average* across paths |
 | 11 | **Measure, don't guess** | Incast from full speed: repeated cuts against one QuickAdapt jump | Send what actually got through |
-| 12 | **The flaw** | Two slow links: adding NSCC makes it *worse*, 777 → 911 µs [H]. Find out why | Trims skip the vote. Every design has a price |
+| 12 | **The flaw** | A slow link, and a load balancer that hears too little: adding NSCC makes it *worse*. Find out why | Trims skip the vote. Every design has a price |
 | 13 | **Reopen the case** (3D finale) | Beat 1 again, now with spraying. Read the pattern and make the call | Some → move. All → slow down |
 
-**About beat 12.** Each trimmed packet takes one packet off the shared window directly, without averaging. That is by design in both SMaRTT [S main algorithm] and UE [U §3.6.13]. We tested it: with only that cut switched off, REPS + NSCC drops from 911 to **793 µs**, close to the fixed window's 777, and the incast result doesn't change (5243 vs 5248) [H, [`trim_cut.csv`](../research/htsim/trim_cut.csv)]. This is one topology, so it shows a trade-off, not a reason to call the rule a mistake.
+**About beat 12.** Each trimmed packet takes one packet off the shared window directly, without averaging. That is by design in both SMaRTT [S Alg. 4] and UE [U §3.6.13]. It costs nothing while REPS leaves bad paths quickly. It hurts when path selection is deaf (random spraying) or hard of hearing (REPS with bundled ACKs). Switching off only that cut removes the penalty [H, [`lesson.csv`](../research/htsim/lesson.csv), [`lesson_bundled_acks.csv`](../research/htsim/lesson_bundled_acks.csv)].
 
 **About the finale.** 3D earns its place here: "some paths or all paths" is a pattern across hundreds of paths, which a flat diagram shows poorly.
 

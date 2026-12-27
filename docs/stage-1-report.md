@@ -4,6 +4,8 @@ Source tags: **[R]** REPS v6 · **[S]** SMaRTT v4 · **[U]** UE Specification 1.
 
 Read in full: both papers, with their main figures. Read in part: the UE 1.1 congestion chapter (§3.6.1–3.6.6, §3.6.13, §3.6.16). Opened in a browser: all six reference lessons.
 
+> **Corrected in Stage 4.** Our first runs used the simulator's default, where about four clean packets share one ACK. The REPS paper mainly assumes one ACK per packet, so all numbers here now use that. One earlier claim, "REPS + NSCC is slower on slow links", held only with bundled ACKs and has been replaced in §4.
+
 ## 1. Bottom line
 
 Teach one diagnostic question, not two algorithms:
@@ -15,12 +17,12 @@ Everything essential in both papers hangs on that question, and it can be demons
 
 | Slowest flow finishes at (µs, median of 5 traffic patterns) | ECMP, fixed window | ECMP + NSCC | REPS, fixed window | REPS + NSCC |
 |---|---|---|---|---|
-| **Path problem:** 128-host permutation, healthy network | 3246 | 2854 | **741** | **742** |
-| **Load problem:** 32 senders → 1 receiver | 7128 | **5242** | 8095 | **5243** |
+| **Path problem:** 128-host permutation, healthy network | 3034 | 2705 | **700** | **701** |
+| **Load problem:** 32 senders → 1 receiver | 7128 | **5265** | 8095 | **5241** |
 
 - Rate control barely helps a path problem. Path choice does nothing for a load problem.
 - In the incast, REPS without rate control resends each packet about 36 times. With NSCC it is 0.14.
-- When REPS fixes the paths, only 3% of flows ever make a main window cut. With ECMP it is 83%.
+- When REPS fixes the paths, no flow ever makes a main window cut. With ECMP, 82% do.
 
 Setup: 100 Gb/s, 3-tier fat tree, trimming on, 8 MB flows (2 MB for incast). The fixed window is 1.5 BDP, NSCC's own starting window. Rerun with [`run_matrix.sh`](../research/htsim/run_matrix.sh); all numbers are in [`results.csv`](../research/htsim/results.csv).
 
@@ -67,8 +69,8 @@ SMaRTT also contradicts itself: the text caps the window at 1.5 BDP, Algorithm 4
 
 ## 4. Two results that complicate the story (use them)
 
-1. **On a healthy network, REPS barely beats random spraying.** REPS's own close-up shows about 4% [R §4.3.1], and the two curves nearly overlap in SMaRTT Fig. 3. REPS earns its place with uneven or failing links: 1400 → 799 µs with one half-speed uplink [R Fig. 4].
-2. **Adding NSCC can hurt.** With 2 links slowed to 25%, REPS + NSCC took 911 µs against 777 µs for REPS with a fixed window [H]. In the slowest flows, all the cuts came from trims. Trims on one slow path shrink the single window shared by every path (confirmed in Stage 2: without that cut, 793 µs). That is the price of "one window for all paths", and a strong discussion question.
+1. **On a healthy network, REPS barely beats random spraying.** REPS's own close-up shows about 4% [R §4.3.1], and the two curves nearly overlap in SMaRTT Fig. 3. Ours show a gap of 0% (32 hosts) to 14% (128 hosts) [H]. REPS earns its place with uneven or failing links: 1400 → 799 µs with one half-speed uplink [R Fig. 4].
+2. **Rate control can hurt when path selection isn't listening.** With 2 links slowed to 25%, random spraying takes 815 µs with a fixed window but 996 with NSCC [H]. REPS is unaffected (711 vs 717). The cause is that each trimmed packet shrinks the one window shared by every path, so a bad path you keep using taxes the good ones. REPS avoids the tax by leaving. That is the price of "one window for all paths", and a strong discussion question.
 
 ## 5. Scope
 

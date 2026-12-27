@@ -1,0 +1,7 @@
+acks,load_balancer,runs,slowest_flow_us_median,min,max,packets_resent_median
+bundled,reps_freezing,5,1020,911,1094,677
+bundled,reps_no_freezing,5,1557,1510,1645,3793
+bundled,spray,5,8719,2493,12254,6359
+per_packet,reps_freezing,5,738,678,903,323
+per_packet,reps_no_freezing,5,721,678,864,232
+per_packet,spray,5,4776,2758,5988,6330

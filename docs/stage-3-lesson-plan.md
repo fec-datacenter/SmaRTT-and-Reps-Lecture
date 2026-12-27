@@ -1,13 +1,15 @@
 # Stage 3: the lesson plan
 
-Status: **proposed**. Builds on the approved [Stage 2 narrative](stage-2-narrative.md). Tags: **[R]** REPS, **[S]** SMaRTT, **[U]** UE spec 1.1, **[H]** our simulator runs, **[I]** our interpretation.
+Status: **approved**, then corrected in Stage 4 (marked below). Builds on the approved [Stage 2 narrative](stage-2-narrative.md). Tags: **[R]** REPS, **[S]** SMaRTT, **[U]** UE spec 1.1, **[H]** our simulator runs, **[I]** our interpretation.
+
+> **Corrected in Stage 4.** Our first runs used the simulator's default, where about four clean packets share one ACK. The REPS paper mainly assumes one ACK per packet, so all numbers here now use that. Timings are unchanged. Two beats, *Silence* and *Two safety nets*, now need one extra switch: see [Stage 4 §2](stage-4-technology.md).
 
 ## 1. What testing the story changed
 
 We ran every beat in the simulator to see whether students would see an effect. Three changes:
 
 1. **One small network for the whole lesson.** 32 hosts, 4 leaves, 8 spines: 8 paths, small enough to draw completely. The story holds on it, so students learn one map once.
-2. **Rate control runs quietly throughout Session 1.** Without it, spraying's weakness on a slow link hardly shows (738 vs 722 µs). With it, the gap is clear (987 vs 798). We switch it off only for the cliffhanger, and say so.
+2. **Rate control runs quietly throughout Session 1.** Without it, spraying's weakness on a slow link is small (737 vs 673 µs). With it, the gap is clear (973 vs 673). We switch it off only for the cliffhanger, and say so.
 3. **QuickAdapt loses its own beat.** In our incasts it did not change the finish time. It cuts *wasted packets*, and the per-trim cut already does most of that job. SMaRTT's own figure shows a finish-time gain only for messages smaller than one BDP [S Fig. 8]. It now shares a beat with the design flaw, where the two rules make one good argument.
 
 ### The numbers students will see
@@ -16,14 +18,14 @@ Slowest flow, median of 5 traffic patterns [H, [`lesson.csv`](../research/htsim/
 
 | Situation | ECMP | Spraying | REPS |
 |---|---|---|---|
-| Healthy network | 1986 µs | 673 µs | 678 µs |
-| One spine at half speed | 2635 µs | 987 µs | **798 µs** |
-| 16 → 1 incast | 2633 µs | 2635 µs | 2626 µs |
+| Healthy network | 1991 µs | 675 µs | 672 µs |
+| One spine at half speed | 2635 µs | 973 µs | **673 µs** |
+| 16 → 1 incast | 2631 µs | 2638 µs | 2628 µs |
 
 | 16 → 1 incast with REPS | Slowest flow | Resends per packet |
 |---|---|---|
 | Rate control off | 3203 µs | **14.8** |
-| Rate control on | 2626 µs | **0.09** |
+| Rate control on | 2628 µs | **0.09** |
 
 On a healthy network spraying and REPS tie. We show that openly: it sets up why REPS exists.
 
@@ -40,9 +42,9 @@ On a healthy network spraying and REPS tie. We show that openly: it sets up why 
 |---|---|---|---|---|
 | 0–3 | **Join** | Open the link, find their host on the map | Lead: the job ends when the *slowest* flow ends. Second: helps with laptops | – |
 | 3–11 | **The case** (1) | Read their sender's feedback, vote *move* or *slow down*, apply it, watch the result, compare with a neighbour | Lead: runs the vote, gives no hints. Second: collects reasons aloud | "We saw the same thing and needed opposite answers" |
-| 11–20 | **One road, every road** (2–4) | Predict, then switch ECMP → spraying. Then slow one spine and predict again | Lead: 1986 → 673, then 987. Second: "why didn't spraying notice?" | "Spraying uses every path but listens to none" |
+| 11–20 | **One road, every road** (2–4) | Predict, then switch ECMP → spraying. Then slow one spine and predict again | Lead: 1991 → 675, then 973. Second: "why didn't spraying notice?" | "Spraying uses every path but listens to none" |
 | 20–31 | **Be REPS** (5) | Choose route cards by hand from returning ACKs. Goal: 10 clean cards in a row. Write the rule in one sentence, then run REPS | Lead: names the algorithm only after they have a rule. Second: hands out marks as "the network" | "Good card back: reuse it. Marked: drop it" |
-| 31–38 | **Silence** (6) | A link dies. Predict what an empty card box does, then compare with freezing | Lead: "no answer is also an answer". Second: notes that freezing is in the paper, not in UE | "When paths go silent, stop guessing" |
+| 31–38 | **Silence** (6) | A spine dies. REPS copes. Then ACKs arrive in bundles of four, REPS has to guess, and freezing makes the difference | Lead: "no answer is also an answer". Second: notes that freezing is in the paper, not in UE | "When paths go silent, stop guessing" |
 | 38–42 | **Cliffhanger** (7) | 16 → 1 incast. The second mechanism, on all along, is switched off. Watch every card come back marked | Lead: 15 resends per packet. Then stop talking | "There is no better path to move to" |
 | 42–45 | *Slack* | | | |
 
@@ -62,7 +64,7 @@ On a healthy network spraying and REPS tie. We show that openly: it sets up why 
 
 ### The argument in "Two safety nets"
 
-After a trim, two rules shrink the window. The *trim cut* removes one packet per trimmed packet. *QuickAdapt* sets the window to what actually got through. Evidence, with REPS [H]:
+After a trim, two rules shrink the window. The *trim cut* removes one packet per trimmed packet. *QuickAdapt* sets the window to what actually got through. Evidence, with REPS and bundled ACKs [H]:
 
 | | Incast: resends per packet | Slow spine (25%): slowest flow |
 |---|---|---|
@@ -71,7 +73,7 @@ After a trim, two rules shrink the window. The *trim cut* removes one packet per
 | QuickAdapt removed | 0.09 | 984 µs |
 | Neither | **0.63** | 757 µs |
 
-Either rule alone protects the incast. Only the trim cut hurts on the slow link. So why keep it? There is no single right answer: this is one small network, and we found no separate justification for it in the paper or the spec. A good answer names what the evidence does *not* cover.
+Either rule alone protects the incast. Only the trim cut hurts on the slow link, and only because REPS hears too little to leave it: with one ACK per packet, all four rows take 677 µs. So why keep it? There is no single right answer: this is one small network, and we found no separate justification for it in the paper or the spec. A good answer names what the evidence does *not* cover.
 
 ### If we run late
 
@@ -106,7 +108,7 @@ One quick question closes each main block. If roughly a third or more get it wro
 |---|---|---|---|
 | One road, every road | One of 8 spines drops to half speed. How does spraying change what it sends there? | It doesn't | Re-run and watch only that spine |
 | Be REPS | Card 17 comes back marked. What does REPS know about the road? | Nothing, only that the card did badly just now | Show the same card for two senders |
-| Silence | Why does REPS without freezing keep hitting a dead link? | No ACKs, empty box, random guesses | Step through the box emptying |
+| Silence | Why does REPS without freezing keep hitting a dead link? | Too few ACKs, empty box, random guesses | Step through the box emptying |
 | Four cases | ECN set, delay low. Who acts? | REPS drops the card. The window stays | Show the two loops separately |
 | The vote | 1 of 8 paths is badly delayed and nothing is trimmed. Does the window get cut? | Usually not: the average stays low | Move the slider together |
 
@@ -128,7 +130,7 @@ Good answer: a path problem, probably a failure plus some congestion. REPS drops
 ## 8. Risks
 
 - **Session 2 is the denser half.** The two 10-minute blocks each carry two ideas. Rehearse those first.
-- **Beat 6 still has no data of our own.** The simulator can't fail a link mid-run. Stage 4 must solve this.
+- **Beat 6 now has data.** Stage 4 added a mid-run failure to the simulator.
 - **"Be REPS" is a design guess.** Whether students find the rule within 11 minutes needs a paper test before anything is built.
 - **The class size is unknown.** The plan works from about 6 to 30 students. Above that, hand votes and neighbour talk need more time.
 
