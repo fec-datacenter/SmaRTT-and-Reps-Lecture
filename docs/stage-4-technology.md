@@ -1,6 +1,6 @@
 # Stage 4: visuals and technology
 
-Status: **proposed**. Builds on the [Stage 3 lesson plan](stage-3-lesson-plan.md). Tags: **[R]** REPS, **[S]** SMaRTT, **[U]** UE spec 1.1, **[H]** HTSIM runs, **[B]** our browser test, **[I]** our interpretation.
+Status: **approved**. Builds on the [Stage 3 lesson plan](stage-3-lesson-plan.md). Tags: **[R]** REPS, **[S]** SMaRTT, **[U]** UE spec 1.1, **[H]** HTSIM runs, **[B]** our browser test, **[I]** our interpretation.
 
 ## 1. Recommendation
 

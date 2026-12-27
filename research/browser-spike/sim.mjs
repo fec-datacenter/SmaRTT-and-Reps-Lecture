@@ -28,22 +28,22 @@ export function simulate({flows,lb='reps',cc='nscc',slow={},fail=null,seed=1,pat
   next(f){if(f.exp>0){f.exp--;return R()*paths|0}if(f.frozen){if(!f.cnt)return R()*paths|0;const b=f.buf[f.fh++%f.cnt];if(b.ok){b.ok=0;f.fresh--}return b.v}if(!f.fresh)return R()*paths|0;let i=(f.head-f.fresh+8)%8;for(let k=0;k<8&&!f.buf[i].ok;k++)i=(i+1)%8;f.buf[i].ok=0;f.fresh--;return f.buf[i].v},
   fb(f,ev,k){if(k==='to'&&freeze&&!f.frozen&&f.exp===0){f.frozen=1;f.thaw=now+thawAfter}if(f.frozen&&now>f.thaw){f.frozen=0;f.cnt=f.fresh=0;f.buf.forEach(b=>b.ok=0);f.exp=16}if(k==='ok')reps.add(f,ev)}};
  function send(f){if(f.nic||f.fin)return;if(f.inf+PKT>f.cwnd)return;let q,r=0;while(f.rtxq.length){q=f.rtxq.shift();if(!f.acked[q]){r=1;break}q=undefined}if(q===undefined){if(f.next>=f.n)return;q=f.next++}
-  const ev=lb==='ecmp'?f.ev0:lb==='spray'?R()*paths|0:reps.next(f);const ar=r||f.next>=f.n||f.inf+2*PKT>f.cwnd;const p={f,q,ev,ar,sz:PKT,ecn:0,trim:0,hop:0,sp:-1,t:now};f.inf+=PKT;f.out.set(q,p);r?st.rtx++:st.sent++;f.nic=1;at(PKT/RATE,nicdone,p)}
+  if(lb==='rehash'&&now-(f.rt||0)>BASE*2){if(f.rn>4&&f.rm/f.rn>.5)f.ev0=R()*65536|0;f.rt=now;f.rn=f.rm=0}const ev=lb==='ecmp'||lb==='rehash'?f.ev0:lb==='spray'?R()*paths|0:reps.next(f);const ar=r||f.next>=f.n||f.inf+2*PKT>f.cwnd;const p={f,q,ev,ar,sz:PKT,ecn:0,trim:0,hop:0,sp:-1,t:now};f.inf+=PKT;f.out.set(q,p);r?st.rtx++:st.sent++;f.nic=1;at(PKT/RATE,nicdone,p)}
  function nicdone(p){p.f.nic=0;if(SEG)SEG.push(now,-1-p.f.src,p.f.id,0);at(LAT,arrive,p);send(p.f)}
  function clamp(f){f.cwnd=Math.min(MAXW,Math.max(PKT,f.cwnd))}
  function delay(f,d,skip){const x=(!skip&&d>TGT)?BASE*.25:d;f.avg+=.0125*(x-f.avg)}
  function qa(f,loss,skip,d){if(noQA)return false;let r=false;if(f.ign<f.toign&&skip)r=true;else if(now>f.qaend){if(f.qaend!==0&&(f.tqa||loss||d>4*TGT)&&f.ach<MAXW/8){f.cwnd=Math.max(f.ach,PKT);f.toign=f.inf;f.ign=0;f.tqa=0;r=true}f.ach=0;f.qaend=now+BASE+TGT}if(r){f.inc=0;f.rec=0}return r}
  const SA=116856/150000,SB=TGT/12000,AL=4*4086*SA*SB/TGT,FI=5*4086*SA,FS=.25*SA,ETA=.15*4086*SA;
- function ack(p){const f=p.f;if(f.fin)return;let got=0;for(const x of p.with||[p]){if(f.out.get(x.q)===x){f.out.delete(x.q);f.inf-=PKT}if(!f.acked[x.q]){f.acked[x.q]=1;f.done++;got++}}st.acks++;st.marks+=p.ecn;if(now<80000){st.early[f.id][0]++;st.early[f.id][1]+=p.ecn}
+ function ack(p){const f=p.f;if(f.fin)return;let got=0;for(const x of p.with||[p]){if(f.out.get(x.q)===x){f.out.delete(x.q);f.inf-=PKT}if(!f.acked[x.q]){f.acked[x.q]=1;f.done++;got++}}st.acks++;f.rn=(f.rn||0)+1;f.rm=(f.rm||0)+p.ecn;st.marks+=p.ecn;if(now<80000){st.early[f.id][0]++;st.early[f.id][1]+=p.ecn}
   reps.fb(f,p.ev,p.ecn?'ecn':'ok');
   if(cc==='nscc'){const d=Math.max(0,now-p.t-(f.local?BASE*.5:BASE)),nb=PKT*Math.max(1,got);delay(f,d,p.ecn);f.ach+=nb;f.rec+=nb;f.ign+=nb;
    if(!qa(f,false,p.ecn,d)){if(!p.ecn&&d>=TGT)f.inc+=FI*nb;else if(!p.ecn){let fast=false;if(d<1000){f.fi+=nb;if(f.fi>f.cwnd||f.incm){f.cwnd+=nb*FS;f.incm=1;fast=true}}else f.fi=0;if(!fast){f.incm=0;f.inc+=AL*nb*(TGT-d)}}else if(d>=TGT){f.incm=0;f.fi=0;if(f.avg>TGT&&now-f.ld>BASE){f.cwnd*=Math.max(.5,1-.8*(f.avg-TGT)/f.avg);f.ld=now}}
     clamp(f);if(f.rec>8*PKT||now-f.la>BASE){f.cwnd+=f.inc/f.cwnd;if(now-f.la>=BASE){f.cwnd+=ETA;f.la=now}f.inc=0;f.rec=0}clamp(f)}}
-  if(LOG)LOG.push(now,f.id,p.ev,p.sp,p.ecn,f.cwnd);
+  if(LOG)LOG.push(now,f.id,p.ev,p.sp,p.ecn,Math.max(0,now-p.t-(f.local?BASE*.5:BASE))/1000);
   if(f.done===f.n){f.fin=now;left--}else send(f)}
- function nack(p){const f=p.f;if(f.fin)return;if(f.out.get(p.q)===p){f.out.delete(p.q);f.inf-=PKT;f.rtxq.push(p.q)}reps.fb(f,p.ev,'nack');
-  if(cc==='nscc'){f.ign+=PKT;delay(f,BASE,1);f.tqa=1;if(!qa(f,true,1,0)&&!noTrimCut)f.cwnd-=PKT;clamp(f)}if(LOG)LOG.push(now,f.id,p.ev,p.sp,2,f.cwnd);send(f)}
+ function nack(p){const f=p.f;if(f.fin)return;f.rn=(f.rn||0)+1;f.rm=(f.rm||0)+1;if(f.out.get(p.q)===p){f.out.delete(p.q);f.inf-=PKT;f.rtxq.push(p.q)}reps.fb(f,p.ev,'nack');
+  if(cc==='nscc'){f.ign+=PKT;delay(f,BASE,1);f.tqa=1;if(!qa(f,true,1,0)&&!noTrimCut)f.cwnd-=PKT;clamp(f)}if(LOG)LOG.push(now,f.id,p.ev,p.sp,2,0);send(f)}
  function rto(f){if(f.fin)return;let hit=0;for(const[q,p]of f.out)if(now-p.t>=RTO){f.out.delete(q);f.inf-=PKT;f.rtxq.push(q);reps.fb(f,p.ev,'to');hit++;if(cc==='nscc'){f.cwnd-=PKT;clamp(f)}}else break;st.timeouts=(st.timeouts||0)+hit;at(RTO/8,rto,f);send(f)}
  let left=F.length;for(const f of F){at(0,send,f);at(RTO,rto,f)}
  while(left&&H.n){const e=H.pop();now=e[0];if(now>tmax)break;events++;e[1](e[2])}
- return{us:Math.max(...F.map(f=>f.fin||Infinity))/1000,events,st,LOG,SEG,QL,queues:Q.map(q=>[q.name,q.spine,q.leaf]),resend:st.rtx/st.sent,heard:st.early.filter(e=>e[0]>=5&&e[1]/e[0]>.5).length/st.early.filter(e=>e[0]>=5).length}}
+ return{us:Math.max(...F.map(f=>f.fin||Infinity))/1000,events,st,LOG,fin:F.map(f=>f.fin/1000),sp:F.map(f=>hash(f.id*131+seed,f.ev0,7)%SPINES),SEG,QL,queues:Q.map(q=>[q.name,q.spine,q.leaf]),resend:st.rtx/st.sent,heard:st.early.filter(e=>e[0]>=5&&e[1]/e[0]>.5).length/st.early.filter(e=>e[0]>=5).length}}
