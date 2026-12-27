@@ -48,6 +48,8 @@ export interface Recording {
   queues: { time: Float32Array; queue: Uint8Array; bytes: Float32Array };
   /** Reports back at a sender. Delay is time spent in queues, in microseconds. */
   reports: { time: Float32Array; flow: Uint8Array; card: Uint16Array; spine: Int8Array; kind: Uint8Array; delay: Float32Array };
+  /** Cards REPS picked: a random guess or a known good card, and how many good cards still wait in its box. */
+  choices: { time: Float32Array; flow: Uint8Array; guessed: Uint8Array; waiting: Uint8Array };
 }
 
 export interface RunResult {

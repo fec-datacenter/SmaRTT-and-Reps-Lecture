@@ -271,6 +271,7 @@ export function simulate(settings: Settings): RunResult {
       number = flow.nextNew++;
     }
     const card = flow.reps ? flow.reps.next() : loadBalancer === 'spray' ? drawCard() : flow.card;
+    if (flow.reps) recorder?.choice(clock.now, flow.id, flow.reps.guessed, flow.reps.waiting);
     const answerNow = resend || flow.nextNew >= flow.packets || flow.inFlight + 2 * PACKET > windowOf(flow);
     const p: Packet = { flow, number, card, size: PACKET, sentAt: clock.now, answerNow, marked: false, trimmed: false, hop: 0, spine: -1, speaksFor: null };
     flow.inFlight += PACKET;

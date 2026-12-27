@@ -17,19 +17,30 @@ export class Reps {
   private thawAt = 0;
   private turn = 0;
   private toTry = 0;
+  /** Was the last card a random guess? */
+  guessed = false;
 
   constructor(private draw: () => number, private freezing: boolean) {}
 
+  /** Good cards waiting to be reused. */
+  get waiting() { return this.frozen ? this.filled : this.unused; }
+
   next(): number {
+    const known = this.fromRing();
+    this.guessed = known < 0;
+    return this.guessed ? this.draw() : known;
+  }
+
+  private fromRing(): number {
     if (this.toTry > 0) {
       this.toTry--;
-      return this.draw();
+      return -1;
     }
     if (this.frozen) {
-      if (this.filled === 0) return this.draw();
+      if (this.filled === 0) return -1;
       return this.use(this.turn++ % this.filled);
     }
-    if (this.unused === 0) return this.draw();
+    if (this.unused === 0) return -1;
     let slot = (this.head - this.unused + SLOTS) % SLOTS;
     for (let k = 0; k < SLOTS && !this.ring[slot].unused; k++) slot = (slot + 1) % SLOTS;
     return this.use(slot);

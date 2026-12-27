@@ -36,6 +36,13 @@ export class Recorder {
     spine: new Int8Array(START), kind: new Uint8Array(START), delay: new Float32Array(START),
   });
 
+  private choices = new Table({ time: new Float32Array(START), flow: new Uint8Array(START), guessed: new Uint8Array(START), waiting: new Uint8Array(START) });
+
+  choice(now: number, flow: number, guessed: boolean, waiting: number) {
+    const i = this.choices.row(), c = this.choices.columns;
+    c.time[i] = now / 1000; c.flow[i] = flow; c.guessed[i] = Number(guessed); c.waiting[i] = waiting;
+  }
+
   hop(now: number, link: number, flow: number, kind: number) {
     const i = this.hops.row(), c = this.hops.columns;
     c.time[i] = now / 1000; c.link[i] = link; c.flow[i] = flow; c.kind[i] = kind;
@@ -52,6 +59,6 @@ export class Recorder {
   }
 
   finish(): Recording {
-    return { hops: this.hops.trimmed(), queues: this.queues.trimmed(), reports: this.reports.trimmed() };
+    return { hops: this.hops.trimmed(), queues: this.queues.trimmed(), reports: this.reports.trimmed(), choices: this.choices.trimmed() };
   }
 }

@@ -28,7 +28,7 @@ export async function runModel(settings: Settings): Promise<Run> {
   const id = nextId++;
   const answer = await new Promise<Answer>((resolve, reject) => {
     waiting.set(id, { resolve, reject });
-    startModel().postMessage({ id, settings } satisfies Job);
+    startModel().postMessage({ id, settings: { ...settings, record: true } } satisfies Job);
   });
   if (!answer.result) throw new Error(answer.error);
   return { settings, result: answer.result, tookMs: answer.tookMs! };
@@ -49,6 +49,11 @@ export function recall(settings: Settings): Promise<Run> {
   remembered.set(key, run);
   if (remembered.size > KEEP) remembered.delete(remembered.keys().next().value!);
   return run;
+}
+
+/** Calculates runs before they are needed, in this order. */
+export function prepare(...all: Settings[]) {
+  for (const settings of all) recall(settings).catch(() => {}); // If it fails, the screen that needs it will say so.
 }
 
 export interface RunState { run: Run | null; busy: boolean; error: string | null; retry: () => void }

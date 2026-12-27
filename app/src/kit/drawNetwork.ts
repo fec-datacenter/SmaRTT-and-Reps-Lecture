@@ -10,7 +10,8 @@ export interface NetworkScene {
   time: number;
   /** Draw single packets. Only useful in slow motion: at normal speed one crosses a link within a frame. */
   packets: boolean;
-  highlightHost?: number;
+  /** One host to point out, and what to call it. */
+  host?: { id: number; name: string };
 }
 
 const LINK_TIME = 1; // microseconds
@@ -22,16 +23,16 @@ type Point = [number, number];
 
 function layout(width: number, height: number) {
   const left = 64, right = width - 14, usable = right - left;
-  const y = { spine: 62, leaf: Math.max(height * 0.58, 150), host: height - 26 };
+  const y = { spine: 62, leaf: Math.max(height * 0.58, 150), host: height - 32 };
   return {
-    y,
+    y, left,
     spine: (i: number): Point => [left + (usable * (i + 0.5)) / SPINES, y.spine],
     leaf: (i: number): Point => [left + (usable * (i + 0.5)) / LEAVES, y.leaf],
     host: (i: number): Point => {
       const rack = Math.floor(i / HOSTS_PER_LEAF), rackWidth = usable / LEAVES;
       return [left + rackWidth * rack + (rackWidth * (0.6 + (i % HOSTS_PER_LEAF))) / (HOSTS_PER_LEAF + 0.2), y.host];
     },
-    spineWidth: Math.min(54, (usable / SPINES) * 0.62),
+    spineWidth: Math.min(58, (usable / SPINES) * 0.72),
     leafWidth: Math.min(150, (usable / LEAVES) * 0.7),
     hostSize: Math.min(13, usable / 48),
   };
@@ -109,10 +110,10 @@ export function drawNetwork(ctx: CanvasRenderingContext2D, width: number, height
     ctx.roundRect(x - w / 2, y - 9, w, 18, 4);
     ctx.fill();
     ctx.stroke();
-    ctx.font = '600 12px system-ui, sans-serif';
+    ctx.font = `600 ${w < 40 ? 11 : 12}px system-ui, sans-serif`;
     ctx.fillStyle = dead ? '#6b675e' : '#ffffff';
-    ctx.fillText(dead ? 'dead' : speed === 0.5 ? '½ speed' : speed === 0.25 ? '¼ speed' : String(s + 1), x, y + 1);
-    for (let leaf = 0; leaf < LEAVES; leaf++) bar(spineToLeaf(leaf, s), x - w / 2 + 3 + (leaf * (w - 6)) / LEAVES, y - 11, (w - 6) / LEAVES - 2, 1, speed);
+    ctx.fillText(dead ? 'dead' : speed < 1 ? (speed === 0.5 ? '½' : '¼') + (w > 50 ? ' speed' : '') : String(s + 1), x, y + 1);
+    if (!dead) for (let leaf = 0; leaf < LEAVES; leaf++) bar(spineToLeaf(leaf, s), x - w / 2 + 3 + (leaf * (w - 6)) / LEAVES, y - 11, (w - 6) / LEAVES - 2, 1, speed);
   }
   for (let leaf = 0; leaf < LEAVES; leaf++) {
     const [x, y] = at.leaf(leaf), w = at.leafWidth;
@@ -124,13 +125,13 @@ export function drawNetwork(ctx: CanvasRenderingContext2D, width: number, height
     for (let i = 0; i < HOSTS_PER_LEAF; i++) bar(leafToHost(leaf * HOSTS_PER_LEAF + i), x - w / 2 + 3 + (i * (w - 6)) / HOSTS_PER_LEAF, y + 9, (w - 6) / HOSTS_PER_LEAF - 2, -1, 1);
   }
   for (let h = 0; h < HOSTS; h++) {
-    const [x, y] = at.host(h), mine = h === scene.highlightHost, size = at.hostSize * (mine ? 1.5 : 1);
+    const [x, y] = at.host(h), mine = h === scene.host?.id, size = at.hostSize * (mine ? 1.5 : 1);
     ctx.fillStyle = mine ? INK : '#8fa1a8';
     ctx.fillRect(x - size / 2, y - size / 2, size, size);
     if (mine) {
       ctx.font = '700 14px system-ui, sans-serif';
       ctx.fillStyle = INK;
-      ctx.fillText('you', x, y - 18);
+      ctx.fillText(scene.host!.name, Math.max(at.left + ctx.measureText(scene.host!.name).width / 2, x), y + 19);
     }
   }
 

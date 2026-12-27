@@ -1,0 +1,10 @@
+@import '../kit/frame.css';
+.prep { width: min(1240px, 100%); min-height: 100vh; margin: 0 auto; padding: 0.7rem 1.2rem; display: flex; flex-direction: column; gap: 0.7rem; }
+.on-dark { fill: #fff; font-size: 13px; font-weight: 600; }
+.waiting { fill: #f4f2ec; stroke: #b9b5a8; stroke-dasharray: 4 4; }
+.number { min-width: 42px; padding-inline: 0; }
+.reports { list-style: none; padding: 0; display: grid; gap: 0.55rem; }
+.reports li { display: flex; gap: 0.7rem; align-items: flex-start; }
+.reports svg { flex: none; margin-top: 3px; }
+.quiz { width: min(860px, 100%); }
+.prep .step:not(.done, [aria-current])::after { background: var(--edge); }

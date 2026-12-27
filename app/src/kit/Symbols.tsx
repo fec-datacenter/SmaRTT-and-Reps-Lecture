@@ -24,14 +24,14 @@ export const Key = ({ marks = MARKS }: { marks?: Mark[] }) => (
 );
 
 /** What one sender hears: one row per card, time running right. An empty row means that card never came back. */
-export function Wall({ rows, columns, label, names = true, step = 20, rowHeight = 21 }: { rows: Mark[][]; columns: number; label: string; names?: boolean; step?: number; rowHeight?: number }) {
+export function Wall({ rows, columns, label, names = true, step = 20, rowHeight = 21, empty = false }: { rows: Mark[][]; columns: number; label: string; names?: boolean; step?: number; rowHeight?: number; /** Leave rows without reports blank, instead of showing them as silent. */ empty?: boolean }) {
   const left = names ? 58 : 2, width = left + columns * step, height = rows.length * rowHeight;
   const r = Math.min(step, rowHeight) * 0.29;
   return (
     <svg className="wall" viewBox={`0 0 ${width} ${height}`} width={width} height={height} role="img" aria-label={label}>
       {rows.map((row, i) => {
         const y = (i + 0.5) * rowHeight;
-        const shown = row.length ? row.slice(0, columns) : Array<Mark>(columns).fill('lost');
+        const shown = row.length || empty ? row.slice(0, columns) : Array<Mark>(columns).fill('lost');
         return (
           <g key={i}>
             {names && <text x={0} y={y + 4.5} fontSize={13} fill="#535b6b">card {i + 1}</text>}

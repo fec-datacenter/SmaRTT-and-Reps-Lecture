@@ -1,0 +1,12 @@
+.bar { display: flex; align-items: center; gap: 1.1rem; }
+.bar .steps { flex: 1; display: flex; gap: 6px; }
+.step { width: 40px; height: 32px; border: 0; background: none; padding: 0; position: relative; }
+.step::after { content: ''; position: absolute; inset: 13px 0; border-radius: 3px; background: #8b8878; }
+.step:disabled::after { background: var(--edge); }
+.step[aria-current]::after { background: var(--ink); }
+.block { flex: 1; outline: none; }
+.foot { border-top: 1px solid var(--edge); padding-top: 0.7rem; justify-content: space-between; }
+@media (max-width: 620px) { .bar { flex-wrap: wrap; } }
+.chart { display: block; width: 100%; height: auto; }
+.svg-note { font-size: 13px; fill: var(--quiet); }
+.svg-note.strong { font-weight: 700; fill: var(--ink); }

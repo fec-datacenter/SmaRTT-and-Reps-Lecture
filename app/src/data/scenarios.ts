@@ -8,7 +8,7 @@ const PAIRS = [
 export const everyoneSends: FlowSpec[] = PAIRS.map(([src, dst]) => ({ src, dst, size: 8_000_000 }));
 export const sixteenToOne: FlowSpec[] = Array.from({ length: 16 }, (_, i) => ({ src: 16 + i, dst: 0, size: 2_000_000 }));
 
-const usual = { seed: 4, rateControl: true, record: true } as const;
+const usual = { seed: 4, rateControl: true } as const;
 
 export const network: Record<'oneRoad' | 'everyRoad' | 'everyRoadOneSlow' | 'reps', Settings> = {
   oneRoad: { ...usual, flows: everyoneSends, loadBalancer: 'ecmp' },
@@ -54,3 +54,23 @@ export const wallDays = {
   deadSpine: (variant: number) => wall(variant, { deadSpine: { spine: 0, from: 0, to: 40_000 }, groupedReports: true }),
   incast: (variant: number) => wall(variant, { flows: sixteenToOne }),
 };
+
+// --- Silence and the cliffhanger --------------------------------------------------------------------------------------
+
+export const SPINE_DIES_AT = 100;
+const silent: Settings = { ...usual, flows: everyoneSends, loadBalancer: 'reps', groupedReports: true, deadSpine: { spine: 0, from: SPINE_DIES_AT, to: 40_000 } };
+export const silence: Record<'guessing' | 'freezing', Settings> = {
+  guessing: { ...silent, freezing: false },
+  freezing: { ...silent, freezing: true },
+};
+export const everyoneToOne: Record<'on' | 'off', Settings> = {
+  on: { ...usual, flows: sixteenToOne, loadBalancer: 'reps' },
+  off: { ...usual, flows: sixteenToOne, loadBalancer: 'reps', rateControl: false },
+};
+
+// --- Two safety nets --------------------------------------------------------------------------------------------------
+
+export const safetyNet = (trimCut: boolean, quickAdapt: boolean): Record<'incast' | 'slowSpine', Settings> => ({
+  incast: { ...usual, flows: sixteenToOne, loadBalancer: 'spray', trimCut, quickAdapt },
+  slowSpine: { ...network.everyRoadOneSlow, trimCut, quickAdapt },
+});

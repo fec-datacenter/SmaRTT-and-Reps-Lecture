@@ -7,7 +7,7 @@ export default defineConfig({
   plugins: [react()],
   worker: { format: 'es' },
   build: {
-    rolldownOptions: { input: { root: 'index.html', check: 'check/index.html' } },
+    rolldownOptions: { input: { root: 'index.html', check: 'check/index.html', prep: 'prep/index.html', class: 'class/index.html', teach: 'teach/index.html' } },
   },
   test: { include: ['tests/{unit,agreement}/**/*.test.ts'], testTimeout: 60_000 },
 });
