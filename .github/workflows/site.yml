@@ -51,6 +51,9 @@ jobs:
       - run: npm run build
       - run: npx playwright install --with-deps ${{ matrix.browser }}
       - run: npx playwright test --project ${{ matrix.browser }}
+      - uses: actions/upload-artifact@v5
+        if: failure()
+        with: { name: 'failed-${{ matrix.browser }}-${{ matrix.os }}', path: app/test-results }
 
   publish:
     name: Publish
